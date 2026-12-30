@@ -1,0 +1,1032 @@
+[
+ {
+  "accession_number": "0002014393-26-000005",
+  "additional_issuers": [],
+  "aggregate_net_asset_value_range": null,
+  "amounts_clarification": null,
+  "business_combination_clarification": null,
+  "date_of_first_sale": "2026-12-16",
+  "federal_exemptions": [
+   {
+    "code": "06b",
+    "label": "Rule 506(b)"
+   }
+  ],
+  "filing_index_url": "https://www.sec.gov/Archives/edgar/data/2014393/000201439326000005/0002014393-26-000005-index.htm",
+  "finders_fees": {
+   "amount": 0,
+   "is_estimate": false
+  },
+  "first_sale_yet_to_occur": false,
+  "form": "D",
+  "gross_proceeds_to_related_persons": {
+   "amount": 0,
+   "is_estimate": false
+  },
+  "has_non_accredited_investors": false,
+  "industry_group": "Other Technology",
+  "investment_fund_type": null,
+  "is_40_act_fund": null,
+  "is_amendment": false,
+  "is_business_combination": false,
+  "issuer": {
+   "address": {
+    "city": "SAN FRANCISCO",
+    "state_or_country": "CA",
+    "state_or_country_description": "CALIFORNIA",
+    "street1": "1 EXAMPLE STREET",
+    "street2": null,
+    "zip_code": "94105"
+   },
+   "cik": "0002014393",
+   "entity_type": "Corporation",
+   "entity_type_other": null,
+   "incorporation_age": "within_five_years",
+   "jurisdiction_of_incorporation": "DELAWARE",
+   "name": "CodeRabbit Inc.",
+   "phone": "0000000000",
+   "previous_names": [],
+   "year_of_incorporation": "2023"
+  },
+  "minimum_investment_accepted": 0,
+  "number_non_accredited_investors": null,
+  "observed_at_ms": 1798597614545,
+  "offering_more_than_one_year": false,
+  "other_security_description": null,
+  "previous_accession_number": null,
+  "primary_doc_url": "https://www.sec.gov/Archives/edgar/data/2014393/000201439326000005/primary_doc.xml",
+  "related_persons": [
+   {
+    "address": {
+     "city": "SAN FRANCISCO",
+     "state_or_country": "CA",
+     "state_or_country_description": "CALIFORNIA",
+     "street1": "1 EXAMPLE STREET",
+     "street2": null,
+     "zip_code": "94105"
+    },
+    "first_name": "Ada",
+    "last_name": "Example",
+    "middle_name": null,
+    "name": "Ada Example",
+    "relationship_clarification": null,
+    "relationships": [
+     "Executive Officer",
+     "Director"
+    ]
+   },
+   {
+    "address": {
+     "city": "SAN FRANCISCO",
+     "state_or_country": "CA",
+     "state_or_country_description": "CALIFORNIA",
+     "street1": "1 EXAMPLE STREET",
+     "street2": null,
+     "zip_code": "94105"
+    },
+    "first_name": "Ben",
+    "last_name": "Example",
+    "middle_name": null,
+    "name": "Ben Example",
+    "relationship_clarification": null,
+    "relationships": [
+     "Executive Officer",
+     "Director"
+    ]
+   },
+   {
+    "address": {
+     "city": "SAN FRANCISCO",
+     "state_or_country": "CA",
+     "state_or_country_description": "CALIFORNIA",
+     "street1": "1 EXAMPLE STREET",
+     "street2": null,
+     "zip_code": "94105"
+    },
+    "first_name": "Cleo",
+    "last_name": "Example",
+    "middle_name": null,
+    "name": "Cleo Example",
+    "relationship_clarification": null,
+    "relationships": [
+     "Executive Officer"
+    ]
+   }
+  ],
+  "revenue_range": "Decline to Disclose",
+  "sales_commissions": {
+   "amount": 0,
+   "is_estimate": false
+  },
+  "sales_commissions_clarification": null,
+  "sales_compensation": [],
+  "schema_version": "X0708",
+  "security_types": [
+   "equity"
+  ],
+  "signatures": null,
+  "source_url": "https://www.sec.gov/Archives/edgar/data/2014393/000201439326000005/primary_doc.xml",
+  "total_amount_sold": 53269947,
+  "total_number_already_invested": 19,
+  "total_offering_amount": 59999964,
+  "total_offering_amount_indefinite": false,
+  "total_remaining": 6730017,
+  "total_remaining_indefinite": false,
+  "use_of_proceeds_clarification": null
+ },
+ {
+  "accession_number": "0001837807-26-000001",
+  "additional_issuers": [],
+  "aggregate_net_asset_value_range": null,
+  "amounts_clarification": null,
+  "business_combination_clarification": null,
+  "date_of_first_sale": "2026-12-11",
+  "federal_exemptions": [
+   {
+    "code": "06b",
+    "label": "Rule 506(b)"
+   }
+  ],
+  "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1837807/000183780726000001/0001837807-26-000001-index.htm",
+  "finders_fees": {
+   "amount": 0,
+   "is_estimate": false
+  },
+  "first_sale_yet_to_occur": false,
+  "form": "D",
+  "gross_proceeds_to_related_persons": {
+   "amount": 0,
+   "is_estimate": false
+  },
+  "has_non_accredited_investors": false,
+  "industry_group": "Other Technology",
+  "investment_fund_type": null,
+  "is_40_act_fund": null,
+  "is_amendment": false,
+  "is_business_combination": false,
+  "issuer": {
+   "address": {
+    "city": "ROCHESTER",
+    "state_or_country": "MN",
+    "state_or_country_description": "MINNESOTA",
+    "street1": "1 EXAMPLE STREET",
+    "street2": null,
+    "zip_code": "55901"
+   },
+   "cik": "0001837807",
+   "entity_type": "Corporation",
+   "entity_type_other": null,
+   "incorporation_age": "over_five_years",
+   "jurisdiction_of_incorporation": "DELAWARE",
+   "name": "Nanodropper, Inc.",
+   "phone": "0000000000",
+   "previous_names": [],
+   "year_of_incorporation": null
+  },
+  "minimum_investment_accepted": 0,
+  "number_non_accredited_investors": null,
+  "observed_at_ms": 1798597614551,
+  "offering_more_than_one_year": false,
+  "other_security_description": null,
+  "previous_accession_number": null,
+  "primary_doc_url": "https://www.sec.gov/Archives/edgar/data/1837807/000183780726000001/primary_doc.xml",
+  "related_persons": [
+   {
+    "address": {
+     "city": "ROCHESTER",
+     "state_or_country": "MN",
+     "state_or_country_description": "MINNESOTA",
+     "street1": "1 EXAMPLE STREET",
+     "street2": null,
+     "zip_code": "55901"
+    },
+    "first_name": "Ada",
+    "last_name": "Example",
+    "middle_name": null,
+    "name": "Ada Example",
+    "relationship_clarification": null,
+    "relationships": [
+     "Executive Officer",
+     "Director"
+    ]
+   },
+   {
+    "address": {
+     "city": "ROCHESTER",
+     "state_or_country": "MN",
+     "state_or_country_description": "MINNESOTA",
+     "street1": "1 EXAMPLE STREET",
+     "street2": null,
+     "zip_code": "55901"
+    },
+    "first_name": "Ben",
+    "last_name": "Example",
+    "middle_name": null,
+    "name": "Ben Example",
+    "relationship_clarification": null,
+    "relationships": [
+     "Director"
+    ]
+   },
+   {
+    "address": {
+     "city": "ROCHESTER",
+     "state_or_country": "MN",
+     "state_or_country_description": "MINNESOTA",
+     "street1": "1 EXAMPLE STREET",
+     "street2": null,
+     "zip_code": "55901"
+    },
+    "first_name": "Cleo",
+    "last_name": "Example",
+    "middle_name": null,
+    "name": "Cleo Example",
+    "relationship_clarification": null,
+    "relationships": [
+     "Director"
+    ]
+   },
+   {
+    "address": {
+     "city": "ROCHESTER",
+     "state_or_country": "MN",
+     "state_or_country_description": "MINNESOTA",
+     "street1": "1 EXAMPLE STREET",
+     "street2": null,
+     "zip_code": "55901"
+    },
+    "first_name": "Dan",
+    "last_name": "Example",
+    "middle_name": null,
+    "name": "Dan Example",
+    "relationship_clarification": null,
+    "relationships": [
+     "Director"
+    ]
+   },
+   {
+    "address": {
+     "city": "ROCHESTER",
+     "state_or_country": "MN",
+     "state_or_country_description": "MINNESOTA",
+     "street1": "1 EXAMPLE STREET",
+     "street2": null,
+     "zip_code": "55901"
+    },
+    "first_name": "Eva",
+    "last_name": "Example",
+    "middle_name": null,
+    "name": "Eva Example",
+    "relationship_clarification": null,
+    "relationships": [
+     "Director"
+    ]
+   }
+  ],
+  "revenue_range": "Decline to Disclose",
+  "sales_commissions": {
+   "amount": 0,
+   "is_estimate": false
+  },
+  "sales_commissions_clarification": null,
+  "sales_compensation": [],
+  "schema_version": "X0708",
+  "security_types": [
+   "equity"
+  ],
+  "signatures": null,
+  "source_url": "https://www.sec.gov/Archives/edgar/data/1837807/000183780726000001/primary_doc.xml",
+  "total_amount_sold": 5419834,
+  "total_number_already_invested": 48,
+  "total_offering_amount": 9851834,
+  "total_offering_amount_indefinite": false,
+  "total_remaining": 4432000,
+  "total_remaining_indefinite": false,
+  "use_of_proceeds_clarification": null
+ },
+ {
+  "accession_number": "0002172040-26-000020",
+  "additional_issuers": [],
+  "aggregate_net_asset_value_range": null,
+  "amounts_clarification": null,
+  "business_combination_clarification": null,
+  "date_of_first_sale": null,
+  "federal_exemptions": [
+   {
+    "code": "06c",
+    "label": "Rule 506(c)"
+   }
+  ],
+  "filing_index_url": "https://www.sec.gov/Archives/edgar/data/2172040/000217204026000020/0002172040-26-000020-index.htm",
+  "finders_fees": {
+   "amount": 0,
+   "is_estimate": false
+  },
+  "first_sale_yet_to_occur": true,
+  "form": "D",
+  "gross_proceeds_to_related_persons": {
+   "amount": 0,
+   "is_estimate": false
+  },
+  "has_non_accredited_investors": false,
+  "industry_group": "Other",
+  "investment_fund_type": null,
+  "is_40_act_fund": null,
+  "is_amendment": false,
+  "is_business_combination": false,
+  "issuer": {
+   "address": {
+    "city": "ATLANTA",
+    "state_or_country": "GA",
+    "state_or_country_description": "GEORGIA",
+    "street1": "1 EXAMPLE STREET",
+    "street2": null,
+    "zip_code": "30327"
+   },
+   "cik": "0002172040",
+   "entity_type": "Limited Liability Company",
+   "entity_type_other": null,
+   "incorporation_age": "within_five_years",
+   "jurisdiction_of_incorporation": "GEORGIA",
+   "name": "Clear Vision Consulting LLC 1",
+   "phone": "0000000000",
+   "previous_names": [],
+   "year_of_incorporation": "2026"
+  },
+  "minimum_investment_accepted": 100000000000,
+  "number_non_accredited_investors": null,
+  "observed_at_ms": 1798597614501,
+  "offering_more_than_one_year": true,
+  "other_security_description": null,
+  "previous_accession_number": null,
+  "primary_doc_url": "https://www.sec.gov/Archives/edgar/data/2172040/000217204026000020/primary_doc.xml",
+  "related_persons": [
+   {
+    "address": {
+     "city": "Atlanta",
+     "state_or_country": "GA",
+     "state_or_country_description": "GEORGIA",
+     "street1": "1 EXAMPLE STREET",
+     "street2": null,
+     "zip_code": "30305"
+    },
+    "first_name": "Ada",
+    "last_name": "Example",
+    "middle_name": null,
+    "name": "Ada Example",
+    "relationship_clarification": null,
+    "relationships": [
+     "Executive Officer",
+     "Director",
+     "Promoter"
+    ]
+   }
+  ],
+  "revenue_range": "$1 - $1,000,000",
+  "sales_commissions": {
+   "amount": 0,
+   "is_estimate": false
+  },
+  "sales_commissions_clarification": null,
+  "sales_compensation": [],
+  "schema_version": "X0708",
+  "security_types": [
+   "equity",
+   "debt"
+  ],
+  "signatures": null,
+  "source_url": "https://www.sec.gov/Archives/edgar/data/2172040/000217204026000020/primary_doc.xml",
+  "total_amount_sold": 0,
+  "total_number_already_invested": 0,
+  "total_offering_amount": 999000000000,
+  "total_offering_amount_indefinite": false,
+  "total_remaining": 999000000000,
+  "total_remaining_indefinite": false,
+  "use_of_proceeds_clarification": null
+ },
+ {
+  "accession_number": "0002172235-26-000002",
+  "additional_issuers": [],
+  "aggregate_net_asset_value_range": null,
+  "amounts_clarification": null,
+  "business_combination_clarification": null,
+  "date_of_first_sale": "2026-12-09",
+  "federal_exemptions": [
+   {
+    "code": "06b",
+    "label": "Rule 506(b)"
+   }
+  ],
+  "filing_index_url": "https://www.sec.gov/Archives/edgar/data/2172235/000217223526000002/0002172235-26-000002-index.htm",
+  "finders_fees": {
+   "amount": 0,
+   "is_estimate": false
+  },
+  "first_sale_yet_to_occur": false,
+  "form": "D",
+  "gross_proceeds_to_related_persons": {
+   "amount": 0,
+   "is_estimate": false
+  },
+  "has_non_accredited_investors": false,
+  "industry_group": "Other Technology",
+  "investment_fund_type": null,
+  "is_40_act_fund": null,
+  "is_amendment": false,
+  "is_business_combination": false,
+  "issuer": {
+   "address": {
+    "city": "SAN FRANCISCO",
+    "state_or_country": "CA",
+    "state_or_country_description": "CALIFORNIA",
+    "street1": "1 EXAMPLE STREET",
+    "street2": null,
+    "zip_code": "94103"
+   },
+   "cik": "0002172235",
+   "entity_type": "Corporation",
+   "entity_type_other": null,
+   "incorporation_age": "within_five_years",
+   "jurisdiction_of_incorporation": "DELAWARE",
+   "name": "C5R Corp.",
+   "phone": "0000000000",
+   "previous_names": [],
+   "year_of_incorporation": "2026"
+  },
+  "minimum_investment_accepted": 0,
+  "number_non_accredited_investors": null,
+  "observed_at_ms": 1798597614512,
+  "offering_more_than_one_year": false,
+  "other_security_description": null,
+  "previous_accession_number": null,
+  "primary_doc_url": "https://www.sec.gov/Archives/edgar/data/2172235/000217223526000002/primary_doc.xml",
+  "related_persons": [
+   {
+    "address": {
+     "city": "San Francisco",
+     "state_or_country": "CA",
+     "state_or_country_description": "CALIFORNIA",
+     "street1": "1 EXAMPLE STREET",
+     "street2": null,
+     "zip_code": "94103"
+    },
+    "first_name": "Ada",
+    "last_name": "Example",
+    "middle_name": null,
+    "name": "Ada Example",
+    "relationship_clarification": null,
+    "relationships": [
+     "Executive Officer",
+     "Director",
+     "Promoter"
+    ]
+   },
+   {
+    "address": {
+     "city": "San Francisco",
+     "state_or_country": "CA",
+     "state_or_country_description": "CALIFORNIA",
+     "street1": "1 EXAMPLE STREET",
+     "street2": null,
+     "zip_code": "94103"
+    },
+    "first_name": "Ben",
+    "last_name": "Example",
+    "middle_name": null,
+    "name": "Ben Example",
+    "relationship_clarification": null,
+    "relationships": [
+     "Director",
+     "Promoter"
+    ]
+   },
+   {
+    "address": {
+     "city": "San Francisco",
+     "state_or_country": "CA",
+     "state_or_country_description": "CALIFORNIA",
+     "street1": "1 EXAMPLE STREET",
+     "street2": null,
+     "zip_code": "94103"
+    },
+    "first_name": "Cleo",
+    "last_name": "Example",
+    "middle_name": null,
+    "name": "Cleo Example",
+    "relationship_clarification": null,
+    "relationships": [
+     "Executive Officer",
+     "Director",
+     "Promoter"
+    ]
+   }
+  ],
+  "revenue_range": "Decline to Disclose",
+  "sales_commissions": {
+   "amount": 0,
+   "is_estimate": false
+  },
+  "sales_commissions_clarification": null,
+  "sales_compensation": [],
+  "schema_version": "X0708",
+  "security_types": [
+   "equity"
+  ],
+  "signatures": null,
+  "source_url": "https://www.sec.gov/Archives/edgar/data/2172235/000217223526000002/primary_doc.xml",
+  "total_amount_sold": 55997479,
+  "total_number_already_invested": 71,
+  "total_offering_amount": 58000000,
+  "total_offering_amount_indefinite": false,
+  "total_remaining": 2002521,
+  "total_remaining_indefinite": false,
+  "use_of_proceeds_clarification": null
+ },
+ {
+  "accession_number": "0002172205-26-000001",
+  "additional_issuers": [],
+  "aggregate_net_asset_value_range": null,
+  "amounts_clarification": "Total amount sold is sum of $16,644,266.80 (conversion of securities) and $21,749,948.08 (cash)",
+  "business_combination_clarification": null,
+  "date_of_first_sale": "2026-12-11",
+  "federal_exemptions": [
+   {
+    "code": "06b",
+    "label": "Rule 506(b)"
+   }
+  ],
+  "filing_index_url": "https://www.sec.gov/Archives/edgar/data/2172205/000217220526000001/0002172205-26-000001-index.htm",
+  "finders_fees": {
+   "amount": 0,
+   "is_estimate": false
+  },
+  "first_sale_yet_to_occur": false,
+  "form": "D",
+  "gross_proceeds_to_related_persons": {
+   "amount": 0,
+   "is_estimate": false
+  },
+  "has_non_accredited_investors": false,
+  "industry_group": "Biotechnology",
+  "investment_fund_type": null,
+  "is_40_act_fund": null,
+  "is_amendment": false,
+  "is_business_combination": false,
+  "issuer": {
+   "address": {
+    "city": "London",
+    "state_or_country": "X0",
+    "state_or_country_description": "UNITED KINGDOM",
+    "street1": "1 EXAMPLE STREET",
+    "street2": null,
+    "zip_code": "NWI 7RY"
+   },
+   "cik": "0002172205",
+   "entity_type": "Corporation",
+   "entity_type_other": null,
+   "incorporation_age": "within_five_years",
+   "jurisdiction_of_incorporation": "DELAWARE",
+   "name": "Substrate Biotechnologies Inc.",
+   "phone": "0000000000",
+   "previous_names": [],
+   "year_of_incorporation": "2026"
+  },
+  "minimum_investment_accepted": 0,
+  "number_non_accredited_investors": null,
+  "observed_at_ms": 1798597614501,
+  "offering_more_than_one_year": true,
+  "other_security_description": null,
+  "previous_accession_number": null,
+  "primary_doc_url": "https://www.sec.gov/Archives/edgar/data/2172205/000217220526000001/primary_doc.xml",
+  "related_persons": [
+   {
+    "address": {
+     "city": "London",
+     "state_or_country": "X0",
+     "state_or_country_description": "UNITED KINGDOM",
+     "street1": "1 EXAMPLE STREET",
+     "street2": null,
+     "zip_code": "NW1 7RY"
+    },
+    "first_name": "Ada",
+    "last_name": "Example",
+    "middle_name": null,
+    "name": "Ada Example",
+    "relationship_clarification": "Co-Founder",
+    "relationships": [
+     "Executive Officer"
+    ]
+   },
+   {
+    "address": {
+     "city": "London",
+     "state_or_country": "X0",
+     "state_or_country_description": "UNITED KINGDOM",
+     "street1": "1 EXAMPLE STREET",
+     "street2": null,
+     "zip_code": "NW1 7RY"
+    },
+    "first_name": "Ben",
+    "last_name": "Example",
+    "middle_name": null,
+    "name": "Ben Example",
+    "relationship_clarification": "Co-Founder",
+    "relationships": [
+     "Executive Officer",
+     "Director"
+    ]
+   },
+   {
+    "address": {
+     "city": "London",
+     "state_or_country": "X0",
+     "state_or_country_description": "UNITED KINGDOM",
+     "street1": "1 EXAMPLE STREET",
+     "street2": null,
+     "zip_code": "NW1 7RY"
+    },
+    "first_name": "Cleo",
+    "last_name": "Example",
+    "middle_name": null,
+    "name": "Cleo Example",
+    "relationship_clarification": "Co-Founder",
+    "relationships": [
+     "Director"
+    ]
+   },
+   {
+    "address": {
+     "city": "London",
+     "state_or_country": "X0",
+     "state_or_country_description": "UNITED KINGDOM",
+     "street1": "1 EXAMPLE STREET",
+     "street2": null,
+     "zip_code": "NW1 7RY"
+    },
+    "first_name": "Dan",
+    "last_name": "Example",
+    "middle_name": null,
+    "name": "Dan Example",
+    "relationship_clarification": null,
+    "relationships": [
+     "Director"
+    ]
+   }
+  ],
+  "revenue_range": "Decline to Disclose",
+  "sales_commissions": {
+   "amount": 0,
+   "is_estimate": false
+  },
+  "sales_commissions_clarification": null,
+  "sales_compensation": [],
+  "schema_version": "X0708",
+  "security_types": [
+   "equity"
+  ],
+  "signatures": null,
+  "source_url": "https://www.sec.gov/Archives/edgar/data/2172205/000217220526000001/primary_doc.xml",
+  "total_amount_sold": 38414214,
+  "total_number_already_invested": 15,
+  "total_offering_amount": 38414214,
+  "total_offering_amount_indefinite": false,
+  "total_remaining": 0,
+  "total_remaining_indefinite": false,
+  "use_of_proceeds_clarification": null
+ },
+ {
+  "accession_number": "0002172175-26-000001",
+  "additional_issuers": [],
+  "aggregate_net_asset_value_range": null,
+  "amounts_clarification": null,
+  "business_combination_clarification": null,
+  "date_of_first_sale": "2026-12-15",
+  "federal_exemptions": [
+   {
+    "code": "06b",
+    "label": "Rule 506(b)"
+   }
+  ],
+  "filing_index_url": "https://www.sec.gov/Archives/edgar/data/2172175/000217217526000001/0002172175-26-000001-index.htm",
+  "finders_fees": {
+   "amount": 0,
+   "is_estimate": false
+  },
+  "first_sale_yet_to_occur": false,
+  "form": "D",
+  "gross_proceeds_to_related_persons": {
+   "amount": 60000,
+   "is_estimate": true
+  },
+  "has_non_accredited_investors": false,
+  "industry_group": "Other Technology",
+  "investment_fund_type": null,
+  "is_40_act_fund": null,
+  "is_amendment": false,
+  "is_business_combination": false,
+  "issuer": {
+   "address": {
+    "city": "BROOKLYN",
+    "state_or_country": "NY",
+    "state_or_country_description": "NEW YORK",
+    "street1": "1 EXAMPLE STREET",
+    "street2": null,
+    "zip_code": "11211"
+   },
+   "cik": "0002172175",
+   "entity_type": "Corporation",
+   "entity_type_other": null,
+   "incorporation_age": "within_five_years",
+   "jurisdiction_of_incorporation": "DELAWARE",
+   "name": "Imaginate Games Inc.",
+   "phone": "0000000000",
+   "previous_names": [],
+   "year_of_incorporation": "2026"
+  },
+  "minimum_investment_accepted": 0,
+  "number_non_accredited_investors": null,
+  "observed_at_ms": 1798597614701,
+  "offering_more_than_one_year": false,
+  "other_security_description": null,
+  "previous_accession_number": null,
+  "primary_doc_url": "https://www.sec.gov/Archives/edgar/data/2172175/000217217526000001/primary_doc.xml",
+  "related_persons": [
+   {
+    "address": {
+     "city": "Brooklyn",
+     "state_or_country": "NY",
+     "state_or_country_description": "NEW YORK",
+     "street1": "1 EXAMPLE STREET",
+     "street2": null,
+     "zip_code": "11211"
+    },
+    "first_name": "Ada",
+    "last_name": "Example",
+    "middle_name": null,
+    "name": "Ada Example",
+    "relationship_clarification": null,
+    "relationships": [
+     "Executive Officer",
+     "Director"
+    ]
+   }
+  ],
+  "revenue_range": "No Revenues",
+  "sales_commissions": {
+   "amount": 0,
+   "is_estimate": false
+  },
+  "sales_commissions_clarification": null,
+  "sales_compensation": [],
+  "schema_version": "X0708",
+  "security_types": [
+   "option_to_acquire",
+   "security_to_be_acquired"
+  ],
+  "signatures": null,
+  "source_url": "https://www.sec.gov/Archives/edgar/data/2172175/000217217526000001/primary_doc.xml",
+  "total_amount_sold": 100000,
+  "total_number_already_invested": 1,
+  "total_offering_amount": 150000,
+  "total_offering_amount_indefinite": false,
+  "total_remaining": 50000,
+  "total_remaining_indefinite": false,
+  "use_of_proceeds_clarification": null
+ },
+ {
+  "accession_number": "0002172172-26-000001",
+  "additional_issuers": [],
+  "aggregate_net_asset_value_range": null,
+  "amounts_clarification": null,
+  "business_combination_clarification": null,
+  "date_of_first_sale": "2026-12-08",
+  "federal_exemptions": [
+   {
+    "code": "06b",
+    "label": "Rule 506(b)"
+   }
+  ],
+  "filing_index_url": "https://www.sec.gov/Archives/edgar/data/2172172/000217217226000001/0002172172-26-000001-index.htm",
+  "finders_fees": {
+   "amount": 0,
+   "is_estimate": false
+  },
+  "first_sale_yet_to_occur": false,
+  "form": "D",
+  "gross_proceeds_to_related_persons": {
+   "amount": 0,
+   "is_estimate": false
+  },
+  "has_non_accredited_investors": false,
+  "industry_group": "Manufacturing",
+  "investment_fund_type": null,
+  "is_40_act_fund": null,
+  "is_amendment": false,
+  "is_business_combination": false,
+  "issuer": {
+   "address": {
+    "city": "FORT LAUDERDALE",
+    "state_or_country": "FL",
+    "state_or_country_description": "FLORIDA",
+    "street1": "1 EXAMPLE STREET",
+    "street2": null,
+    "zip_code": "33308"
+   },
+   "cik": "0002172172",
+   "entity_type": "Corporation",
+   "entity_type_other": null,
+   "incorporation_age": "within_five_years",
+   "jurisdiction_of_incorporation": "DELAWARE",
+   "name": "Rootsy Inc.",
+   "phone": "0000000000",
+   "previous_names": [
+    "Mindful Choices LLC"
+   ],
+   "year_of_incorporation": "2024"
+  },
+  "minimum_investment_accepted": 0,
+  "number_non_accredited_investors": null,
+  "observed_at_ms": 1798597614575,
+  "offering_more_than_one_year": false,
+  "other_security_description": "Simple Agreement for Future Equity (SAFE)",
+  "previous_accession_number": null,
+  "primary_doc_url": "https://www.sec.gov/Archives/edgar/data/2172172/000217217226000001/primary_doc.xml",
+  "related_persons": [
+   {
+    "address": {
+     "city": "FORT LAUDERDALE",
+     "state_or_country": "FL",
+     "state_or_country_description": "FLORIDA",
+     "street1": "1 EXAMPLE STREET",
+     "street2": null,
+     "zip_code": "33308"
+    },
+    "first_name": "Ada",
+    "last_name": "Example",
+    "middle_name": null,
+    "name": "Ada Example",
+    "relationship_clarification": null,
+    "relationships": [
+     "Executive Officer",
+     "Director"
+    ]
+   },
+   {
+    "address": {
+     "city": "FORT LAUDERDALE",
+     "state_or_country": "FL",
+     "state_or_country_description": "FLORIDA",
+     "street1": "1 EXAMPLE STREET",
+     "street2": null,
+     "zip_code": "33308"
+    },
+    "first_name": "Ben",
+    "last_name": "Example",
+    "middle_name": null,
+    "name": "Ben Example",
+    "relationship_clarification": null,
+    "relationships": [
+     "Executive Officer",
+     "Director"
+    ]
+   }
+  ],
+  "revenue_range": "Decline to Disclose",
+  "sales_commissions": {
+   "amount": 0,
+   "is_estimate": false
+  },
+  "sales_commissions_clarification": null,
+  "sales_compensation": [],
+  "schema_version": "X0708",
+  "security_types": [
+   "other"
+  ],
+  "signatures": null,
+  "source_url": "https://www.sec.gov/Archives/edgar/data/2172172/000217217226000001/primary_doc.xml",
+  "total_amount_sold": 40000,
+  "total_number_already_invested": 1,
+  "total_offering_amount": 40000,
+  "total_offering_amount_indefinite": false,
+  "total_remaining": 0,
+  "total_remaining_indefinite": false,
+  "use_of_proceeds_clarification": null
+ },
+ {
+  "accession_number": "0002172070-26-000001",
+  "additional_issuers": [],
+  "aggregate_net_asset_value_range": null,
+  "amounts_clarification": null,
+  "business_combination_clarification": null,
+  "date_of_first_sale": "2026-12-11",
+  "federal_exemptions": [
+   {
+    "code": "06b",
+    "label": "Rule 506(b)"
+   }
+  ],
+  "filing_index_url": "https://www.sec.gov/Archives/edgar/data/2172070/000217207026000001/0002172070-26-000001-index.htm",
+  "finders_fees": {
+   "amount": 0,
+   "is_estimate": false
+  },
+  "first_sale_yet_to_occur": false,
+  "form": "D",
+  "gross_proceeds_to_related_persons": {
+   "amount": 230000,
+   "is_estimate": true
+  },
+  "has_non_accredited_investors": false,
+  "industry_group": "Other Technology",
+  "investment_fund_type": null,
+  "is_40_act_fund": null,
+  "is_amendment": false,
+  "is_business_combination": false,
+  "issuer": {
+   "address": {
+    "city": "SAN FRANCISCO",
+    "state_or_country": "CA",
+    "state_or_country_description": "CALIFORNIA",
+    "street1": "1 EXAMPLE STREET",
+    "street2": null,
+    "zip_code": "94117"
+   },
+   "cik": "0002172070",
+   "entity_type": "Corporation",
+   "entity_type_other": null,
+   "incorporation_age": "within_five_years",
+   "jurisdiction_of_incorporation": "DELAWARE",
+   "name": "Atlas Machina Inc.",
+   "phone": "0000000000",
+   "previous_names": [],
+   "year_of_incorporation": "2025"
+  },
+  "minimum_investment_accepted": 0,
+  "number_non_accredited_investors": null,
+  "observed_at_ms": 1798597614515,
+  "offering_more_than_one_year": false,
+  "other_security_description": "Simple agreement for future equity (\"SAFE\")",
+  "previous_accession_number": null,
+  "primary_doc_url": "https://www.sec.gov/Archives/edgar/data/2172070/000217207026000001/primary_doc.xml",
+  "related_persons": [
+   {
+    "address": {
+     "city": "San Francisco",
+     "state_or_country": "CA",
+     "state_or_country_description": "CALIFORNIA",
+     "street1": "1 EXAMPLE STREET",
+     "street2": null,
+     "zip_code": "94117"
+    },
+    "first_name": "Ada",
+    "last_name": "Example",
+    "middle_name": null,
+    "name": "Ada Example",
+    "relationship_clarification": null,
+    "relationships": [
+     "Executive Officer",
+     "Director"
+    ]
+   },
+   {
+    "address": {
+     "city": "San Francisco",
+     "state_or_country": "CA",
+     "state_or_country_description": "CALIFORNIA",
+     "street1": "1 EXAMPLE STREET",
+     "street2": null,
+     "zip_code": "94105"
+    },
+    "first_name": "Ben",
+    "last_name": "Example",
+    "middle_name": null,
+    "name": "Ben Example",
+    "relationship_clarification": null,
+    "relationships": [
+     "Executive Officer",
+     "Director"
+    ]
+   }
+  ],
+  "revenue_range": "$1 - $1,000,000",
+  "sales_commissions": {
+   "amount": 0,
+   "is_estimate": false
+  },
+  "sales_commissions_clarification": null,
+  "sales_compensation": [],
+  "schema_version": "X0708",
+  "security_types": [
+   "other"
+  ],
+  "signatures": null,
+  "source_url": "https://www.sec.gov/Archives/edgar/data/2172070/000217207026000001/primary_doc.xml",
+  "total_amount_sold": 150000,
+  "total_number_already_invested": 5,
+  "total_offering_amount": 500000,
+  "total_offering_amount_indefinite": false,
+  "total_remaining": 350000,
+  "total_remaining_indefinite": false,
+  "use_of_proceeds_clarification": "Estimated officer salaries and benefits over approximately 12 months."
+ }
+]

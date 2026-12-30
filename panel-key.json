@@ -1,0 +1,10 @@
+{
+  "key_ops": [
+    "encrypt"
+  ],
+  "ext": true,
+  "alg": "RSA-OAEP-256",
+  "kty": "RSA",
+  "n": "hhAlu_uisIz9cb4Fzr_w1ebaOsYh_KRw75aiui6aqyQbcK5J92EfRvjxBCRBBoy3YOzCmaGy9XL9-gBTj53RlMVj6WGlJisrEkCeVE6h-cK0JkA1bVJm__XPB3v5YhLiB__RP4gqUsEm0XjCy_8T1qH4_PqkBYEpndPBd62gu4qnIpDzajd239Q_q-zZTxEJKcYubD-UYVWlohE1zIzs4Ut1WGqf3r7cabESxbk2-MuTWBkLOpUbXYpyQuGCmxttCzi8erkcyXrshpfsUnbfcXZYnhRX0z_y-zSt6__qjm7m1R8qPF4T8PfM3yhMIPbWLpUy7RGkixpM90S-4FGKnLEagvzFigw4yciHdR5KmxLXTsU7em64YAKhg1InUvsIYYMAWs2v9sWm1dfbhX2m9uz5HolPP1mMIR9YwB9SkJGpZM76plsRbi6svdLDHo0vDr5HyEzUo_RsQZIna1xIktGe0qUrpLEyDw9TzQYm3e89ZMrrqh4nX086PGyGYcj_",
+  "e": "AQAB"
+}

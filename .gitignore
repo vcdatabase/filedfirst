@@ -1,0 +1,12 @@
+node_modules/
+data/
+output/
+dist/
+dist-preview/
+dist-panel/
+config.json
+private/
+*.gz
+p/
+a/
+d/

@@ -1,0 +1,84 @@
+# What the workflow in .github/workflows/filedfirst.yml does. It is kept here, because GitHub lets only the owner change files in .github/workflows.
+name: Collect, build and publish FiledFirst
+description: After an upload it unpacks, tests and publishes the project. At night it reads new filings first.
+runs:
+  using: composite
+  steps:
+    - name: Unpack an uploaded filedfirst.zip
+      shell: bash
+      run: sh ci/unpack.sh
+
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 22
+        cache: npm
+    - name: Install two libraries
+      shell: bash
+      run: npm ci
+    - name: Test
+      if: github.event_name == 'push'
+      shell: bash
+      run: npm test
+
+    # Every night, and once after the first upload
+    - name: Bring back what was read before
+      if: github.event_name != 'push'
+      uses: actions/cache/restore@v6
+      with:
+        path: data
+        key: filings-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: filings-
+    - name: Read new filings and announcements
+      id: read
+      if: github.event_name != 'push'
+      shell: bash
+      env:
+        # The SEC requires a name and an email address on automated requests. This is the public contact address.
+        SEC_CONTACT: FiledFirst pk@projectstartups.com
+        MINUTES: '100'
+      run: |
+        days=7; [ -d store/panel ] || days=10
+        node src/scrape.js "$days" --publish || echo "problem=yes" >> "$GITHUB_OUTPUT"
+    - name: Keep what was read
+      if: github.event_name != 'push'
+      uses: actions/cache/save@v6
+      with:
+        path: data
+        key: filings-${{ github.run_id }}-${{ github.run_attempt }}
+
+    - name: Build the website
+      shell: bash
+      run: npm run build
+    - name: Save the new filings and the monthly email draft
+      if: github.event_name != 'push'
+      shell: bash
+      run: sh ci/save.sh "Update filings" store newsletter
+    - uses: actions/upload-pages-artifact@v5
+      with:
+        name: website-${{ github.run_attempt }} # a second try of the same run needs its own name
+        path: dist
+
+    # Only the owner can switch the website on. The first time, this waits for that click.
+    - name: Wait until the website is switched on
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: sh ci/wait.sh
+    - uses: actions/deploy-pages@v5
+      with:
+        artifact_name: website-${{ github.run_attempt }}
+
+    - name: Read the newest filings now, after the first upload
+      if: github.event_name == 'push'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: test -d store/panel || gh workflow run filedfirst.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
+
+    # Last, so that a problem still publishes what was read, but GitHub sends the owner an email about it.
+    - name: Report a problem
+      if: steps.read.outputs.problem == 'yes'
+      shell: bash
+      run: |
+        echo "::error::Some filings could not be read. See the lines that start with PROBLEM above. They are tried again tomorrow."
+        exit 1

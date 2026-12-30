@@ -1,0 +1,119 @@
+// Menu, search, filters, sorting, the round size checker and copy buttons. The pages work without it.
+{
+  const { root, tail } = document.currentScript.dataset, $ = (id) => document.getElementById(id), all = (query, from = document) => [...from.querySelectorAll(query)];
+  const el = (tag, props = {}, ...kids) => { const node = Object.assign(document.createElement(tag), props); node.append(...kids); return node; };
+  const link = (path) => (/^https:/.test(path) ? path : `${root}${path}/${tail}`), plain = (text) => text.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+  // Menu on small screens
+  const top = document.querySelector('.top'), menu = top.querySelector('.menu');
+  menu.addEventListener('click', () => { const open = top.classList.toggle('open'); menu.setAttribute('aria-expanded', open); menu.textContent = open ? 'Close' : 'Menu'; });
+
+  // Search. The list of names is loaded when someone first uses it, and nothing that is typed leaves the browser.
+  let names;
+  const load = () => (names ??= fetch(`${root}search.json`).then((r) => r.json()).then((rows) => rows.map(([name, kind, path, note, more]) => ({ name, kind, path, note, title: plain(name), text: plain(`${name} ${kind} ${more}`) }))));
+  const find = (rows, query) => {
+    const words = plain(query).split(/[^\p{L}\p{N}/&.+-]+/u).filter(Boolean);
+    if (!words.length) return [];
+    const fits = (r) => words.filter((w) => r.text.includes(w)).length, most = Math.max(...rows.map(fits)); // every word, or as many as possible
+    return rows.filter((r) => most && fits(r) === most).map((r) => ({ r, score: (r.title === words.join(' ') ? 8 : 0) + (r.title.startsWith(words[0]) ? 4 : 0) + (words.every((w) => r.title.includes(w)) ? 2 : 0) + (r.kind === 'Investor' ? 0 : 1) })).sort((a, b) => b.score - a.score).map((x) => x.r);
+  };
+  const results = (rows) => el('ul', { className: 'hits' }, ...rows.map((r) => el('li', {}, el('a', { href: link(r.path) }, el('b', { textContent: r.name }), el('span', { textContent: r.kind }), el('span', { textContent: r.note })))));
+  const box = $('find'), form = box.form;
+  let shown = null, turn = 0;
+  const close = () => { shown?.remove(); shown = null; };
+  box.addEventListener('focus', load);
+  box.addEventListener('input', async () => {
+    const mine = ++turn, rows = await load().catch(() => []);
+    if (mine !== turn) return;
+    close();
+    if (box.value.trim()) form.append(shown = find(rows, box.value).length ? results(find(rows, box.value).slice(0, 7)) : el('ul', { className: 'hits' }, el('li', { className: 'note', textContent: 'Nothing found. Try a shorter word.' })));
+  });
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const first = find(await load().catch(() => []), box.value)[0];
+    try { sessionStorage.setItem('search', box.value); } catch { /* the search page then starts empty */ }
+    location.href = first && find(await load(), box.value).length === 1 ? link(first.path) : link('search');
+  });
+  form.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') { close(); box.focus(); return; }
+    if (!shown || !['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+    event.preventDefault();
+    const stops = [box, ...all('a', shown)];
+    stops[(stops.indexOf(document.activeElement) + (event.key === 'ArrowDown' ? 1 : -1) + stops.length) % stops.length].focus();
+  });
+  document.addEventListener('click', (event) => { if (!form.contains(event.target)) close(); });
+
+  const search = $('search');
+  if (search) {
+    const show = async () => {
+      const rows = await load().catch(() => null), hits = rows && find(rows, search.value);
+      $('found').replaceChildren(!rows ? el('p', { textContent: 'The search list could not be loaded. Reload the page to try again.' }) : !search.value.trim() ? el('p', { className: 'note', textContent: 'Try "robotics", "Berlin" or "series a".' }) : hits.length ? results(hits.slice(0, 60)) : el('p', { textContent: `Nothing found for "${search.value}". Try a shorter word, or a market such as "fintech".` }));
+    };
+    let start = new URLSearchParams(location.search).get('q') ?? '';
+    try { start ||= sessionStorage.getItem('search') ?? ''; sessionStorage.removeItem('search'); } catch { /* starts empty */ }
+    search.value = start; search.addEventListener('input', show); show(); search.focus();
+  }
+
+  // Filters over the list of raises
+  const filters = $('filters'), table = $('raises');
+  if (filters && table) {
+    const body = table.tBodies[0], rows = [...body.rows].map((row) => ({ row, text: plain(`${row.textContent} ${row.dataset.words ?? ''}`), ...row.dataset, raised: Number(row.dataset.raised) }));
+    let limit = 100;
+    const show = () => {
+      const words = plain($('q').value).trim().split(/\s+/), hits = rows.filter((r) => words.every((w) => r.text.includes(w)) && (!$('region').value || r.region === $('region').value) && (!$('told').value || r.told === $('told').value) && r.raised >= Number($('min').value));
+      hits.sort($('sort').value === 'raised' ? (a, b) => b.raised - a.raised : (a, b) => b.date.localeCompare(a.date) || b.raised - a.raised);
+      body.replaceChildren(...hits.slice(0, limit).map((r) => r.row));
+      $('count').textContent = hits.length === rows.length ? '' : `${hits.length} of ${rows.length} raises`;
+      table.parentElement.hidden = !hits.length; $('none').hidden = hits.length > 0; $('more').hidden = hits.length <= limit;
+    };
+    filters.hidden = false;
+    filters.addEventListener('input', () => { limit = 100; show(); });
+    filters.addEventListener('submit', (event) => event.preventDefault());
+    $('more').addEventListener('click', () => { limit += 100; show(); });
+    show();
+  }
+
+  // A box that narrows one table
+  const within = $('within');
+  within?.addEventListener('input', () => { const rows = all('tbody tr', $(within.dataset.table)), words = plain(within.value).trim().split(/\s+/); let left = 0; for (const row of rows) left += !(row.hidden = !words.every((w) => plain(row.textContent).includes(w))); $('within-count').textContent = within.value.trim() ? `${left} of ${rows.length}` : ''; });
+
+  // Tables that sort when a heading is pressed
+  for (const sortable of all('table.sort')) all('thead th', sortable).forEach((th, i) => {
+    const button = el('button', { type: 'button', textContent: th.textContent }), value = (row) => row.cells[i].dataset.v ?? row.cells[i].textContent;
+    th.replaceChildren(button);
+    button.addEventListener('click', () => {
+      const down = i ? th.getAttribute('aria-sort') !== 'descending' : th.getAttribute('aria-sort') === 'ascending';
+      for (const other of all('thead th', sortable)) other.removeAttribute('aria-sort');
+      th.setAttribute('aria-sort', down ? 'descending' : 'ascending');
+      sortable.tBodies[0].append(...[...sortable.tBodies[0].rows].sort((a, b) => (i ? value(a) - value(b) : value(a).localeCompare(value(b))) * (down ? -1 : 1)));
+    });
+  });
+
+  // Round size checker
+  const checker = $('checker');
+  if (checker) {
+    const sizes = JSON.parse($('sizes-data').textContent), market = $('c-market'), round = $('c-round'), amount = $('c-amount'), money = (v) => (v >= 999.5e6 ? `$${+(v / 1e9).toFixed(1)}B` : v >= 999500 ? `$${v >= 1e8 ? Math.round(v / 1e6) : +(v / 1e6).toFixed(1)}M` : `$${Math.round(v / 1e3)}K`);
+    const read = (text) => { const m = /^\$?\s*([\d.,]+)\s*(k|thousand|m|mn|million|b|bn|billion)?$/i.exec(text.trim()); if (!m) return null; const n = Number(m[1].replace(/,/g, '')), unit = (m[2] ?? '')[0]?.toLowerCase(); return n ? n * (unit === 'k' || unit === 't' ? 1e3 : unit === 'm' ? 1e6 : unit === 'b' ? 1e9 : n < 1000 ? 1e6 : 1) : null; };
+    const draw = () => {
+      const [name, rounds] = sizes[market.selectedIndex], before = round.value;
+      round.replaceChildren(...rounds.map(([text]) => el('option', { textContent: text, selected: text === before })));
+      if (!rounds.some(([text]) => text === before)) round.value = (rounds.find(([text]) => text === 'Seed') ?? rounds[0])[0];
+      const [, count, low, middle, high] = rounds.find(([text]) => text === round.value), mine = read(amount.value), where = name === 'All markets' ? 'across all markets' : `in ${name}`;
+      const verdict = mine === null ? '' : mine > high ? 'Yours is bigger than three quarters of them.' : mine < low ? 'Yours is smaller than three quarters of them.' : `Yours is typical, in the ${mine >= middle ? 'upper' : 'lower'} half.`;
+      const from = Math.log(Math.min(low, mine ?? low) / 1.6), to = Math.log(Math.max(high, mine ?? high) * 1.6), at = (v) => `${((Math.log(v) - from) / (to - from)) * 100}%`, near = (Math.log(high) - Math.log(low)) / (to - from) < 0.34;
+      const bar = el('div', { className: 'scale' }, Object.assign(el('i'), { style: 'left:0;right:0' }), Object.assign(el('i', { className: 'half' }), { style: `left:${at(low)};right:calc(100% - ${at(high)})` }), ...(near ? [[Math.sqrt(low * high), `${money(low)} to ${money(high)}`]] : [[low, money(low)], [middle, `${money(middle)} middle`], [high, money(high)]]).map(([v, text]) => Object.assign(el('b', { textContent: text }), { style: `left:${at(v)}` })), ...(mine === null ? [] : [Object.assign(el('em', { textContent: `You: ${money(mine)}` }), { style: `left:${at(mine)}` })]));
+      bar.setAttribute('role', 'img'); bar.setAttribute('aria-label', `Half are between ${money(low)} and ${money(high)}${mine === null ? '' : `. Yours is ${money(mine)}`}`);
+      $('answer').replaceChildren(el('p', {}, el('b', { textContent: `The middle ${round.value} round ${where} was ${money(middle)}.` }), ` Half were between ${money(low)} and ${money(high)}. ${verdict}`), bar, el('p', { className: 'note', textContent: `From ${count} rounds with a stated amount.${amount.value.trim() && mine === null ? ' Write the amount like 4M, 750K or 4,000,000.' : ''}` }));
+    };
+    checker.addEventListener('input', draw); checker.addEventListener('submit', (event) => event.preventDefault()); draw();
+  }
+
+  // Copy buttons
+  for (const button of all('[data-copy]')) button.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(button.dataset.copy); button.textContent = 'Copied'; } catch { button.textContent = 'Select the text to copy it'; }
+    setTimeout(() => { button.textContent = 'Copy'; }, 2500);
+  });
+
+  // On the private test link there is nowhere to send an address to.
+  if (tail) for (const signup of all('.signup form')) signup.addEventListener('submit', (event) => { event.preventDefault(); signup.querySelector('p').textContent = 'This is the test version, so nothing was sent. Sign-up works on the public site.'; });
+}

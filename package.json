@@ -1,0 +1,25 @@
+{
+  "name": "filedfirst",
+  "version": "1.0.0",
+  "description": "Startups that just raised money, from SEC filings, checked against the news",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "start": "node src/scrape.js",
+    "admin": "node src/admin/server.js",
+    "sec": "node src/scrape.js --sec-only",
+    "demo": "node src/scrape.js --demo",
+    "test": "node --test test/scraper.test.js test/site.test.js test/web.test.js test/panel.test.js test/cloud.test.js",
+    "build": "node src/build-site.js",
+    "build:panel": "node src/admin/publish.js",
+    "preview": "node src/build-site.js --preview",
+    "zip": "git archive --format=zip -o ../filedfirst.zip HEAD -- . ':!.github'"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.2.0",
+    "htmlparser2": "^12.0.0"
+  }
+}
