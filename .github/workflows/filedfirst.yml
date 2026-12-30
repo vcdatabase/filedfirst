@@ -1,0 +1,23 @@
+name: FiledFirst
+on:
+  push:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+permissions:
+  actions: write
+  contents: write
+  id-token: write
+  pages: write
+concurrency: filedfirst
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+      - run: for file in filedfirst*.zip; do test ! -f "$file" || unzip -qo "$file"; done
+      - uses: ./ci
+        if: hashFiles('ci/action.yml') != ''
