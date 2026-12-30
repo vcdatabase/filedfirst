@@ -67,6 +67,9 @@ runs:
     - uses: actions/deploy-pages@v5
       with:
         artifact_name: website-${{ github.run_attempt }}
+    - name: Tell search engines what is new
+      shell: bash
+      run: node src/tell.js ${{ github.event_name == 'push' && 'all' || '' }}
 
     - name: Read the newest filings now, after the first upload
       if: github.event_name == 'push'

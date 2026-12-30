@@ -100,6 +100,13 @@ export function createApi({ db, runner, files, today = localToday }) {
       const raise = findRaise(q.id), ready = engine.get().byId.get(raise.id), { score, reasons, notes } = engine.score(ready, today());
       return { ...raise, usd: ready.usd, score, reasons, notes, others: engine.get().raises.filter((r) => r.id !== raise.id && r.company === ready.company && r.decision !== 'no').map(light) };
     },
+    /** The whole investor list, busiest first, with the raises each firm took part in. */
+    firmlist: ({ q = '' }) => {
+      const asked = q.toLowerCase().split(/\s+/).filter(Boolean), deals = new Map();
+      for (const r of engine.get().usable) for (const b of r.backers) deals.set(b.id, [...(deals.get(b.id) ?? []), r]);
+      const items = db.firms.filter((f) => { const all = `${f.name} ${f.offices ?? ''} ${f.stages ?? ''} ${f.sectors ?? ''} ${f.geography ?? ''}`.toLowerCase(); return asked.every((w) => all.includes(w)); }).map((f) => ({ f, own: deals.get(f.id) ?? [] })).sort((a, b) => b.own.length - a.own.length || a.f.name.localeCompare(b.f.name));
+      return { total: items.length, items: items.slice(0, 60).map(({ f, own }) => ({ name: f.name, website: f.website, linkedin: f.linkedin, about: f.about, offices: f.offices, stages: f.stages, sectors: f.sectors, cheque: f.cheque, count: own.length, latest: [...own].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5).map((r) => ({ id: r.id, name: r.name, amount: r.amount || shortUsd(r.usd), date: r.date })) })) };
+    },
     investors: () => ({ names: investorsToCheck(db), seats: seatsToCheck(db), firms: db.firms.length, added: db.firms.filter((f) => f.status === 'New'), sheet: db.settings.investorSheet || 'your investor sheet' }),
     firms: (q) => { const ask = nameKey(q.q); return ask.length < 2 ? [] : db.firms.filter((f) => nameKey(f.name).includes(ask)).sort((a, b) => a.name.length - b.name.length).slice(0, 12).map(({ id, name, website }) => ({ id, name, website })); },
     market,

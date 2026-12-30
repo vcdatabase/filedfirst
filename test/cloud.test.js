@@ -170,7 +170,7 @@ test('without three quiet filings there is no post about them, and an empty pane
 });
 
 test('listing texts keep the limits of the places they are for', () => {
-  const [hunt, news] = listings(setup().engine), text = (place, start) => place.texts.find(([label]) => label.startsWith(start))[1];
+  const [, hunt, news] = listings(setup().engine), text = (place, start) => place.texts.find(([label]) => label.startsWith(start))[1];
   assert.ok(text(hunt, 'Tagline').length <= 60 && text(hunt, 'Description').length <= 260 && text(news, 'Title').length <= 80);
 });
 

@@ -15,10 +15,12 @@
     const words = plain(query).split(/[^\p{L}\p{N}/&.+-]+/u).filter(Boolean);
     if (!words.length) return [];
     const fits = (r) => words.filter((w) => r.text.includes(w)).length, most = Math.max(...rows.map(fits)); // every word, or as many as possible
-    return rows.filter((r) => most && fits(r) === most).map((r) => ({ r, score: (r.title === words.join(' ') ? 8 : 0) + (r.title.startsWith(words[0]) ? 4 : 0) + (words.every((w) => r.title.includes(w)) ? 2 : 0) + (r.kind === 'Investor' ? 0 : 1) })).sort((a, b) => b.score - a.score).map((x) => x.r);
+    return rows.filter((r) => most && fits(r) === most).map((r) => ({ r, score: (r.title === words.join(' ') ? 8 : 0) + (r.title.startsWith(words[0]) ? 4 : 0) + (words.every((w) => r.title.includes(w)) ? 2 : 0) + (r.kind === 'Announced' ? 0 : 1) })).sort((a, b) => b.score - a.score).map((x) => x.r);
   };
   const results = (rows) => el('ul', { className: 'hits' }, ...rows.map((r) => el('li', {}, el('a', { href: link(r.path) }, el('b', { textContent: r.name }), el('span', { textContent: r.kind }), el('span', { textContent: r.note })))));
-  const box = $('find'), form = box.form;
+  // Both boxes, in the header and on the home page, work the same way.
+  for (const box of [$('find'), $('hero-find')].filter(Boolean)) {
+  const form = box.form;
   let shown = null, turn = 0;
   const close = () => { shown?.remove(); shown = null; };
   box.addEventListener('focus', load);
@@ -42,6 +44,20 @@
     stops[(stops.indexOf(document.activeElement) + (event.key === 'ArrowDown' ? 1 : -1) + stops.length) % stops.length].focus();
   });
   document.addEventListener('click', (event) => { if (!form.contains(event.target)) close(); });
+  }
+  document.addEventListener('keydown', (event) => { if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.target.closest('input,select,textarea')) { event.preventDefault(); ($('hero-find') ?? $('find')).focus(); } });
+
+  // What you saved and when you were last here stay in this browser.
+  const memory = (() => { try { return JSON.parse(localStorage.getItem('filedfirst') ?? '{}'); } catch { return {}; } })(), saved = new Set(memory.saved ?? []);
+  const today = new Date().toISOString().slice(0, 10), before = memory.today === today ? memory.before : memory.today;
+  const keep = () => { try { localStorage.setItem('filedfirst', JSON.stringify({ saved: [...saved].slice(-500), today, before })); } catch { /* works for this visit only */ } };
+  keep();
+  if (before) for (const row of all('tr[data-date]')) if (row.dataset.date > before) row.querySelector('th a')?.after(el('b', { className: 'fresh', textContent: 'New' }));
+  for (const button of all('[data-star]')) {
+    const draw = () => button.setAttribute('aria-pressed', saved.has(button.dataset.star));
+    button.hidden = false; draw();
+    button.addEventListener('click', () => { const id = button.dataset.star; if (!saved.delete(id)) saved.add(id); keep(); draw(); $('filters')?.dispatchEvent(new Event('input')); });
+  }
 
   const search = $('search');
   if (search) {
@@ -58,17 +74,24 @@
   const filters = $('filters'), table = $('raises');
   if (filters && table) {
     const body = table.tBodies[0], rows = [...body.rows].map((row) => ({ row, text: plain(`${row.textContent} ${row.dataset.words ?? ''}`), ...row.dataset, raised: Number(row.dataset.raised) }));
+    const boxes = ['q', 'region', 'min', 'told', 'sort'].map($), starts = boxes.map((b) => b.value), given = new URLSearchParams(location.search);
+    boxes.forEach((b, i) => { b.value = given.get(b.id) ?? starts[i]; if (b.selectedIndex === -1) b.value = starts[i]; });
     let limit = 100;
     const show = () => {
-      const words = plain($('q').value).trim().split(/\s+/), hits = rows.filter((r) => words.every((w) => r.text.includes(w)) && (!$('region').value || r.region === $('region').value) && (!$('told').value || r.told === $('told').value) && r.raised >= Number($('min').value));
+      const words = plain($('q').value).trim().split(/\s+/), hits = rows.filter((r) => words.every((w) => r.text.includes(w)) && (!$('region').value || r.region === $('region').value) && (!$('told').value || r.told === $('told').value) && (!$('mine').checked || saved.has(r.id)) && r.raised >= Number($('min').value));
       hits.sort($('sort').value === 'raised' ? (a, b) => b.raised - a.raised : (a, b) => b.date.localeCompare(a.date) || b.raised - a.raised);
       body.replaceChildren(...hits.slice(0, limit).map((r) => r.row));
       $('count').textContent = hits.length === rows.length ? '' : `${hits.length} of ${rows.length} raises`;
+      const view = new URLSearchParams(boxes.filter((b, i) => b.value !== starts[i]).map((b) => [b.id, b.value])).toString();
+      history.replaceState(null, '', view ? `?${view}` : location.pathname);
+      $('clear').hidden = !view && !$('mine').checked;
       table.parentElement.hidden = !hits.length; $('none').hidden = hits.length > 0; $('more').hidden = hits.length <= limit;
     };
     filters.hidden = false;
     filters.addEventListener('input', () => { limit = 100; show(); });
     filters.addEventListener('submit', (event) => event.preventDefault());
+    $('clear').addEventListener('click', () => { boxes.forEach((b, i) => { b.value = starts[i]; }); $('mine').checked = false; show(); $('q').focus(); });
+    $('share').addEventListener('click', async () => { try { await navigator.clipboard.writeText(location.href); $('share').textContent = 'Link copied'; } catch { $('share').textContent = 'Copy it from the address bar'; } setTimeout(() => { $('share').textContent = 'Copy link to this view'; }, 2500); });
     $('more').addEventListener('click', () => { limit += 100; show(); });
     show();
   }

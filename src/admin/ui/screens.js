@@ -109,10 +109,23 @@ async function raises(view = '', id = '') {
 }
 
 // ---------- Investors ----------
+let firmsAsked = '';
 async function investors(view = '') {
-  const data = await get('investors'), here = view || (data.seats.length ? 'seats' : 'names');
-  const head = [...title('Investors', `${data.firms.toLocaleString('en-US')} firms in your private list.`), tabs('investors', [['seats', 'Board seats', data.seats.length], ['names', 'New names', data.names.length], ['added', 'To add to your master', data.added.length]], here)];
+  const data = await get('investors'), here = view || (data.seats.length ? 'seats' : data.names.length ? 'names' : 'all');
+  const head = [...title('Investors', `${data.firms.toLocaleString('en-US')} firms in your private list.`), tabs('investors', [['all', 'All firms', data.firms], ['seats', 'Board seats', data.seats.length], ['names', 'New names', data.names.length], ['added', 'To add to your master', data.added.length]], here)];
   const say = (work, done) => act(async () => { await work(); notice(done); await again(); });
+  if (here === 'all') {
+    const box = h('div', { role: 'status' }), input = h('input', { type: 'search', placeholder: 'fintech seed london', value: firmsAsked }), more = (f) => [f.stages && ['Rounds', f.stages], f.sectors && ['Sectors', f.sectors], f.cheque && ['Cheque', f.cheque], f.offices && ['Offices', f.offices]].filter(Boolean);
+    const look = () => act(async () => {
+      firmsAsked = input.value;
+      const found = await get('firmlist', { q: firmsAsked });
+      if (firmsAsked !== input.value) return;
+      put(box, h('p', { class: 'soft' }, found.total > 60 ? `${plural(found.total, 'firm')}. The 60 with the most raises:` : plural(found.total, 'firm')), h('div', { class: 'scroll' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Firm'), h('th', { class: 'num' }, 'Raises'), h('th', {}, 'Newest'), h('th', { class: 'wide' }, 'What it looks for'))), h('tbody', {}, found.items.map((f) => h('tr', {}, h('th', {}, f.name, h('div', { class: 'soft', style: 'font-weight:400' }, link(f.website), f.linkedin && [' ', link(f.linkedin, 'LinkedIn')])), h('td', { class: 'num' }, f.count), h('td', {}, f.latest.length ? f.latest.slice(0, 3).map((r) => h('div', {}, h('a', { href: `#raises/one/${r.id}` }, r.name), h('span', { class: 'soft' }, ` ${r.amount}`))) : h('span', { class: 'soft' }, 'None in your records')), h('td', { class: 'wide' }, more(f).map(([t, v]) => h('div', { class: 'soft' }, `${t}: ${v}`)))))))));
+    });
+    input.addEventListener('input', look);
+    look();
+    return [...head, h('label', { style: 'max-width:26rem;margin:1.25rem 0' }, 'Search by name, city, round or sector', input), box];
+  }
   if (here === 'seats') return [...head, h('p', { class: 'sub', style: 'margin-top:1.25rem' }, 'A director in the filing has the same name as a partner in your list. If it is the same person, that firm backs the company. Clients see the firm only after you confirm it, and never the person.'),
     data.seats.length ? data.seats.map((s) => h('div', { class: 'box' }, h('h3', {}, `${s.person} is a director of ${s.company}. Does this person work at ${s.firm}?`), h('p', {}, `Your list has ${s.person}${s.title ? ` as ${s.title}` : ''} at ${s.firm}. `, s.doubt && h('strong', {}, `${s.doubt}. `)), h('p', {}, link(s.filing, 'SEC filing'), '  ', link(s.source, `${s.firm} page`), '  ', link(s.companySite, 'Company website'), '  ', link(`https://www.google.com/search?q=${encodeURIComponent(`"${s.company}" "${s.firm}"`)}`, 'Search both names')),
       h('div', { class: 'actions' }, h('button', { onClick: () => say(() => post('seat', { ...s, same: true }), `${s.firm} confirmed for ${s.company}`) }, 'Same person'), h('button', { class: 'plain', onClick: () => say(() => post('seat', { ...s, same: false }), 'Noted: someone else') }, 'Someone else')))) : h('p', { class: 'empty' }, 'No board seats to confirm.')];
@@ -229,7 +242,7 @@ const draft = (label, text, limit) => { const box = h('textarea', { 'aria-label'
 
 async function marketing(view = 'posts', id = '') {
   const d = await get('marketing'), here = ['posts', 'places', 'plan'].includes(view) ? view : 'posts';
-  const head = [...title('Marketing', 'Every text is written from your own numbers. Read it, change it, post it yourself. This tool never posts anything.'), tabs('marketing', [['posts', 'Posts for this week', d.posts.length], ['places', 'Places to be listed', d.places.length], ['plan', 'The first two weeks']], here)];
+  const head = [...title('Marketing', 'Every text is written from your own numbers. Read it, change it, post it yourself. This tool never posts anything.'), tabs('marketing', [['posts', 'Posts for this week', d.posts.length], ['places', 'Launch texts', d.places.length], ['plan', 'The first two weeks']], here)];
   if (here === 'plan') return [...head, d.started ? h('p', { style: 'margin-top:1.25rem' }, `You started on ${date(d.started)}. The steps are on `, h('a', { href: '#today' }, 'your Today page'), '.') : h('div', { style: 'margin-top:1.25rem' }, h('p', {}, 'Start when the website is live. The steps then appear on your Today page with their dates.'), h('button', { onClick: () => act(async () => { const { count } = await post('startPlan'); notice(`${plural(count, 'step')} added to your list`); go('today'); }) }, 'Start the two weeks today')),
     h('ol', { class: 'steps' }, d.plan.map((step) => h('li', {}, h('strong', {}, `Day ${step.day + 1}: ${step.title}`), h('p', { class: 'soft' }, step.notes))))];
   if (here === 'places') return [...head, d.places.map((p) => h('section', {}, h('h2', {}, p.where), p.link && h('p', {}, link(p.link, 'Open the page')), p.texts.map(([label, text]) => draft(label, text))))];

@@ -1,6 +1,6 @@
 // Pages made from store/insights.json: markets, places, rounds, investors, the yearly report and the round size checker.
 // That file holds counts and medians, worked out from the owner's list of raises by src/insights.js.
-import { bars, biggestTable, columns, crumbs, day, esc, facts, faq, faqData, investorsTable, list, monthName, num, offer, pct, plural, roundsTable, signup, usd } from './parts.js';
+import { announcedTable, bars, biggestTable, columns, crumbs, day, esc, facts, faq, faqData, investorsTable, list, monthName, num, offer, pct, plural, ranges, roundsTable, signup, usd } from './parts.js';
 import { finder, inline, marketName, placeName, slugOf } from './words.js';
 
 const year = (d) => d.to.slice(0, 4);
@@ -45,9 +45,9 @@ function questions(s, name, d) {
   return items;
 }
 
-export function marketPage(ctx, d, m) {
+export function marketPage(ctx, d, m, told) {
   const name = marketName(m.name), low = inline(name), find = finder(d), Y = year(d), startups = `${low} startups`;
-  const seed = m.rounds.find((r) => r.name === 'Seed'), a = m.rounds.find((r) => r.name === 'Series A'), items = questions(m, startups, d);
+  const seed = m.rounds.find((r) => r.name === 'Seed'), a = m.rounds.find((r) => r.name === 'Series A'), items = questions(m, startups, d), fresh = (told?.announced ?? []).filter((r) => r.markets.includes(m.name)).slice(0, 6);
   const description = `${plural(m.count, `${low} raise`)} in ${Y}: the middle raise was ${usd(m.median)}${seed?.median ? `, a typical seed round ${usd(seed.median)}` : ''}${a?.median ? ` and a Series A ${usd(a.median)}` : ''}. See the most active investors and the biggest rounds.`;
   return {
     title: `${name} startup funding ${Y}: ${plural(m.count, 'raise')} | ${ctx.config.name}`, description,
@@ -56,6 +56,7 @@ export function marketPage(ctx, d, m) {
 <h1>${esc(name)} startup funding in ${Y}</h1>
 <p class="lead">${plural(m.count, 'raise')} by ${esc(startups)}, how big they were, and who invested.</p>
 ${numbers(ctx, d, m, find, { name, subject: low })}
+${fresh.length > 2 ? `<section aria-labelledby="fresh"><h2 id="fresh">Newest ${esc(low)} raises</h2>${announcedTable(ctx, fresh)}<p><a href="${ctx.to('announced')}?q=${encodeURIComponent(m.name)}">See all from the last weeks</a></p></section>` : ''}
 ${faq(items)}
 ${source(ctx, d, m)}
 ${offer(ctx, name)}`,
@@ -140,6 +141,7 @@ export function roundsIndex(ctx, d) {
 <h1>How big are startup rounds in ${Y}?</h1>
 <p class="lead">From the middle ${esc(d.rounds[0].name)} of ${usd(d.rounds[0].median)} to the middle ${esc(d.rounds.at(-1).name)} of ${usd(d.rounds.at(-1).median)}.</p>
 <div class="sheet"><table><thead><tr><th scope="col">Round</th><th scope="col" class="n">Rounds</th><th scope="col" class="n">Middle round</th><th scope="col" class="n">Usual range</th></tr></thead><tbody>${d.rounds.map((r) => `<tr><th scope="row"><a href="${ctx.to(`rounds/${r.slug}`)}">${esc(r.name)}</a></th><td class="n">${num(r.count)}</td><td class="n"><b>${usd(r.median)}</b></td><td class="n">${usd(r.low)} to ${usd(r.high)}</td></tr>`).join('')}</tbody></table></div>
+${ranges(ctx, d.rounds)}
 <p class="note">${MIDDLE} Raising yourself? <a href="${ctx.to('round-size-checker')}">Compare your round with others in your market</a>.</p>
 ${faq(items)}
 ${source(ctx, d, d.all)}
@@ -160,6 +162,26 @@ export function investorsPage(ctx, d) {
 <p>Need more than ${d.investors.length}? <a href="${esc(ctx.tag('https://vclistnetwork.com/investors/', 'investors'))}">VCListNetwork has investor lists by market, country and stage</a>.</p>
 ${source(ctx, d, d.all)}
 ${signup(ctx)}`,
+  };
+}
+
+export function investorPage(ctx, d, i, f, slug) {
+  const Y = year(d), rank = d.investors.indexOf(i) + 1, find = finder(d), where = list([...new Set(f.offices.map((o) => o.replace(/ \([^)]+\)/, '')))]), profile = ctx.tag(i.url, 'investor'), markets = i.markets.map((name) => [name, d.markets.find((m) => marketName(m.name) === name)]).filter(([, m]) => m);
+  const pace = i.last90 > i.previous90 * 1.25 ? 'Faster than' : i.last90 < i.previous90 * 0.75 ? 'Slower than' : 'About as fast as';
+  const description = `${i.name} took part in ${plural(i.count, 'startup raise')} in ${Y}, ${num(i.last90)} of them in the last 90 days. See the newest deals, who it invests with and what it looks for.`;
+  return {
+    title: `${i.name}: ${plural(i.count, 'investment')} in ${Y} | ${ctx.config.name}`, description,
+    data: [trail(ctx, [['Home', ''], ['Investors', 'investors'], [i.name, ctx.path]]), { '@type': 'Organization', name: i.name, ...(f.website && { url: f.website }), ...(f.about && { description: f.about }) }],
+    body: `${crumbs(ctx, [['Home', ''], ['Investors', 'investors'], [i.name]])}
+<h1>${esc(i.name)}</h1>
+${f.about ? `<p class="lead">${esc(f.about)}</p>` : ''}
+<div class="file">${facts([[`Raises in ${Y}`, num(i.count), `Number ${rank} of ${d.investors.length} on our list`], ['Last 90 days', num(i.last90), `${pace} the 90 days before (${num(i.previous90)})`], ['Newest raise', day(i.last)], f.stages.length && ['Invests at', f.stages.length > 2 ? `${f.stages[0]} to ${f.stages.at(-1)}` : f.stages.join(' and ')], where && ['Offices', where], f.founded && ['Founded', String(f.founded)]])}
+<p><a class="button" href="${esc(profile)}">Full profile on VCListNetwork</a>${f.website ? ` <a href="${esc(f.website)}" rel="noopener nofollow">${esc(f.website.replace(/^https?:\/\/(www\.)?|\/$/g, ''))}</a>` : ''}</p></div>
+${f.rounds.length ? `<section aria-labelledby="deals"><h2 id="deals">Newest deals</h2><div class="sheet"><table><thead><tr><th scope="col">Startup</th><th scope="col">Round</th><th scope="col" class="n">Raised</th><th scope="col" class="wide">Announced</th></tr></thead><tbody>${f.rounds.map((r) => `<tr><th scope="row"><a href="${esc(ctx.tag(r.url, 'investor_deal'))}">${esc(r.startup)}</a><small>${day(r.date)}</small></th><td>${esc(!r.round || r.round === 'Undisclosed' ? 'Not stated' : r.round)}</td><td class="n"><b>${esc(r.amount || 'Not stated')}</b></td><td class="wide">${day(r.date)}</td></tr>`).join('')}</tbody></table></div><p class="note">The amount is the whole round, not this investor's part.</p></section>` : ''}
+<div class="two">${f.with.length ? `<section aria-labelledby="with"><h2 id="with">Often invests with</h2>${bars(ctx, f.with.map((w) => { const own = ctx.investor(`https://vclistnetwork.com/firms/${w.slug}/`); return { name: w.name, count: w.rounds, ...(own ? { path: own } : { url: ctx.tag(`https://vclistnetwork.com/firms/${w.slug}/`, 'investor') }) }; }), { unit: 'shared round' })}</section>` : ''}
+${markets.length ? `<section aria-labelledby="mk"><h2 id="mk">Mostly invests in</h2>${bars(ctx, markets.map(([name, m]) => ({ name, count: m.count, path: find.market(m.name), note: `All ${inline(name)} raises in ${Y}, with sizes and other investors` })))}</section>` : ''}</div>
+<section class="offer"><h2>Raising a round?</h2><p>Choose your market, round and country, and see up to ten investors who backed startups like yours this year.</p><p><a class="button" href="${esc(ctx.tag('https://vclistnetwork.com/find-my-investors/', 'investor'))}">Find my investors</a></p></section>
+<p class="note">Counted from announcements that name ${esc(i.name)}, ${period(d)}. Real numbers can be higher, because not every deal is announced. <a href="${ctx.to('about#numbers')}">How we count</a></p>`,
   };
 }
 

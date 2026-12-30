@@ -2,7 +2,7 @@
 import { trail } from './insight-pages.js';
 import { brand, crumbs, day, esc, faq, faqData, num, offer, signup, usd } from './parts.js';
 
-const why = (r) => [r.firstSale && `First money came in on ${day(r.firstSale).replace(/, \d{4}$/, '')}.`, Number(r.offered) > r.raised * 1.02 && `Still raising: ${usd(r.offered - r.raised)} is open.`, 'Not in the news.'].filter(Boolean).join(' ');
+const why = (r) => [r.firstSale && `First money came in on ${day(r.firstSale).replace(/, \d{4}$/, '')}.`, Number(r.offered) > r.raised * 1.02 && `Still raising: ${usd(r.offered - r.raised)} is open.`, 'No announcement found.'].filter(Boolean).join(' ');
 
 export function pricing(ctx, d, records) {
   const c = ctx.config, best = records.filter((r) => !r.announcement && r.about).sort((a, b) => b.raised - a.raised).slice(0, 3), button = (url, market) => (url ? `<a class="button" href="${esc(ctx.tag(url, 'pricing'))}">Subscribe</a>` : `<a class="button" href="${esc(ctx.sample(market))}">Ask for a free list</a>`);
@@ -46,10 +46,11 @@ export function about(ctx, d, coverage) {
 <p>Then it looks for the company's website and for an announcement in the news and in press releases. The round and the investors are shown only when the announcement and the filing agree. The website is shown only when it is clearly the same company.</p>
 <h2>What the amount means</h2>
 <p>"Raised" is what the company told the SEC it had sold so far. It can be part of a larger round, and it can include older investments that were turned into shares. "Filed" is the day the filing appeared on the SEC's list, not the day the money arrived. The SEC doesn't check these filings before they appear.</p>
-<h2>What "not in the news" means</h2>
-<p>We searched news sites and press releases and found no announcement. We repeat the search every day for a week after the filing. We can still miss one, and an announcement can come later.</p>
+<h2>What "no announcement found" means</h2>
+<p>We searched press releases, funding news sites and the records of ProjectStartups and found no announcement. We don't read every newspaper, so it doesn't mean that nobody has written about the raise. We repeat the search every day for a week after the filing. We can still miss one, and an announcement can come later.</p>
 <h2 id="numbers">Round sizes, markets and investors</h2>
 <p>These pages are counted from ${num(d.all.count)} raises announced from ${day(d.from)} to ${day(d.to)}, collected for <a href="${esc(ctx.tag('https://projectstartups.com/', 'about'))}">ProjectStartups</a>. ${num(d.all.stated)} of them gave an amount. Amounts in other currencies were changed to US dollars.</p>
+<p>The list of announced raises and the newest deals of each investor come from ProjectStartups and <a href="${esc(ctx.tag('https://vclistnetwork.com/', 'about'))}">VCListNetwork</a>. They are updated after each monthly import. New filings are read every night.</p>
 <p>We use the middle raise (the median) in place of an average, because a few very large rounds pull an average up. We show it only when at least eight raises gave an amount. "Usual range" leaves out the smallest and the largest quarter.</p>
 <h2>What we can't tell you</h2>
 <p>No list has every raise. Some startups never file, never announce, or do both late. Some companies here aren't startups in the usual sense. When something isn't stated, we leave it blank and don't guess.</p>
@@ -75,7 +76,8 @@ export function privacy(ctx) {
 <p class="lead">This site has no accounts, no analytics, no ads and no cookies of its own.</p>
 <p>I'm ${esc(c.owner)}, an independent publisher in India, and I run this site.</p>
 <h2>Hosting</h2>${HOSTS[c.host]}
-<h2>Search</h2><p>The search box works inside your browser. What you type isn't sent to anyone.</p>
+<h2>Search</h2><p>The search box works inside your browser. What you type isn't sent to anyone. If you use the filters on a list, they are added to the address of the page, so that you can share it.</p>
+<h2>Saved raises</h2><p>The raises you save and the day of your last visit are kept in your own browser. They mark what is new for you, and they aren't sent to anyone. Clearing your browser's data removes them.</p>
 <h2>Email updates</h2><p>If you sign up, the form sends your email address to <a href="https://kit.com/privacy">Kit</a>, a US company that stores the list and sends the emails for me. Kit also handles technical details such as your IP address, and records whether emails are opened and links are clicked. I use your address to send the updates you asked for. Every email has an unsubscribe link, and I don't sell or share the list.</p>
 <h2>Emails to me</h2><p>If you write to me, I keep your message so that I can answer it. If you pay, Gumroad handles the payment and I never see your card number.</p>
 <h2>Companies in the filings</h2><p>Company details come from public SEC filings and announcements. I leave out the names of the people in the filings.</p>
@@ -109,7 +111,7 @@ export const GUIDES = [
   {
     slug: 'how-to-find-recently-funded-startups', name: 'How to find recently funded startups', title: 'How to find recently funded startups: 7 sources compared',
     description: 'Seven places to find startups that just raised money, how soon each one shows a raise, what it costs, and what it misses.',
-    faq: [['What is the fastest way to find startups that just raised?', 'Look at Form D filings. In the US, a company usually has 15 days after the first investment to file, and that is often before it tells the news.'], ['Is there a free list of recently funded startups?', 'Yes. Our list of new raises is free and links to every filing. ProjectStartups, from the same maker, lists announced raises with rounds and investors.'], ['Why would a startup file but not announce?', 'Some wait until the round is full or until a product is ready. Some never announce. The filing is a legal duty, and the announcement is a choice.']],
+    faq: [['What is the fastest way to find startups that just raised?', 'Look at Form D filings. In the US, a company usually has 15 days after the first investment to file, and that is often before it announces it.'], ['Is there a free list of recently funded startups?', 'Yes. Our list of new raises is free and links to every filing. ProjectStartups, from the same maker, lists announced raises with rounds and investors.'], ['Why would a startup file but not announce?', 'Some wait until the round is full or until a product is ready. Some never announce. The filing is a legal duty, and the announcement is a choice.']],
     body: (ctx) => `<p class="lead">Startups hire, buy software and look for suppliers in the months after a raise. To reach them in time, you have to hear about it early and be sure that it's true.</p>
 <h2>Seven places to look</h2>
 <div class="sheet cardsy" tabindex="0" role="region" aria-label="Seven places to look"><table><thead><tr><th scope="col">Source</th><th scope="col">How soon</th><th scope="col">Cost</th><th scope="col">What it misses</th></tr></thead><tbody>

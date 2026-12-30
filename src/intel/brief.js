@@ -57,7 +57,7 @@ export function brief(engine, client, { to, days = 7, today = to, gaps = [] }) {
 }
 
 // ---------- The email ----------
-const INK = '#1b1b23', TEXT = '#34343e', SOFT = '#5a5964', LINE = '#d8d8dd', BLUE = '#1d3fbb';
+const INK = '#10262b', TEXT = '#2b4046', SOFT = '#4d6268', LINE = '#d5e1e2', BLUE = '#0b6e7c';
 const link = (url, text) => (isLink(url) ? `<a href="${escape(url)}" style="color:${BLUE}">${escape(text)}</a>` : '');
 /** Other currencies get their value in dollars beside them. */
 export const amountOf = (raise) => (raise.amount && raise.usd && !raise.amount.startsWith('$') ? `${raise.amount} (about ${shortUsd(raise.usd)})` : raise.amount || shortUsd(raise.usd));

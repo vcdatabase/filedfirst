@@ -10,6 +10,8 @@ import { insights } from '../src/insights.js';
 import { parseFiling } from '../src/parse.js';
 import { mergeStore, readStore, writeStore } from '../src/store.js';
 import { brand, usd } from '../src/website/parts.js';
+import { withNews } from '../src/told.js';
+import { tell } from '../src/tell.js';
 import { withSlugs } from '../src/website/raise-pages.js';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -46,7 +48,7 @@ test('a raise confirmed by an announcement is published with its investors and s
   const root = home([...store.values()], { from: '2026-12-28', to: '2026-12-28' });
   build({ root, today: '2026-12-30' });
   const html = readFileSync(join(root, 'dist', 'raises', 'coderabbit', 'index.html'), 'utf8');
-  assert.ok(html.includes('It names A &#60;b&#62;Ventures') && html.includes('https://example.com/pr') && html.includes('Series D') && !html.includes('Not in the news</span> We'));
+  assert.ok(html.includes('It names A &#60;b&#62;Ventures') && html.includes('https://example.com/pr') && html.includes('Series D') && !html.includes('No announcement found</span> We'));
 });
 
 test('what is known about a company stays when a source is offline on the next day', () => {
@@ -112,13 +114,13 @@ test('says what a filing says, and never more', () => {
   assert.match(page('gamma'), /the full amount it set out to raise/);
 });
 
-test('the website has no admin page and nothing private', () => {
+test('the admin page is only a door, and nothing private is published', () => {
   const root = home([record(1, '2026-12-28', 5e6)], { from: '2026-12-01', to: '2026-12-28' });
   mkdirSync(join(root, 'store', 'panel'));
   writeFileSync(join(root, 'store', 'panel', '2026-12-29T05-00-00.json'), '{"version":1}');
   build({ root, today: '2026-12-30' });
   const files = readdirSync(join(root, 'dist'), { recursive: true });
-  assert.ok(!files.some((f) => /panel|admin|2026-12-29T/.test(f)), files.filter((f) => /panel|admin/.test(f)).join());
+  assert.ok(files.filter((f) => /panel|admin|2026-12-29T/.test(f)).join() === 'admin,admin/index.html');
   assert.deepEqual(files.filter((f) => f.endsWith('.js')), ['site.js']);
 });
 
@@ -155,8 +157,27 @@ test('the panel corrects addresses that were saved before the website moved', ()
   const db = { todos: [{ setup: 'repo', link: 'https://github.com/new?owner=pkprojectstartups&name=filedfirst', notes: 'Owner: pkprojectstartups.', done: '' }, pages, own], settings: { site: 'https://pkprojectstartups.github.io/filedfirst', name: 'Pankaj Singh' } };
   assert.equal(readdress(db, '2026-12-31'), true);
   assert.deepEqual(db.todos[0], { setup: 'repo', link: REPO, notes: '', done: '2026-12-31' });
-  assert.deepEqual([pages.link, own, db.settings], [`${REPO}/settings/pages`, { title: 'Call Ana', link: '#leads', done: '' }, { site: SITE, name: 'Pankaj Singh' }]);
+  assert.deepEqual([pages.done, own, db.settings], ['2026-12-31', { title: 'Call Ana', link: '#leads', done: '' }, { site: SITE, name: 'Pankaj Singh' }]);
   assert.equal(readdress(db, '2027-01-05'), false, 'nothing is saved again');
+});
+
+test('search engines hear about new pages, and a refusal stops nothing', async () => {
+  const sitemap = '<url><loc>https://a.b/x/</loc><lastmod>2026-12-28</lastmod></url><url><loc>https://a.b/y/</loc><lastmod>2026-11-01</lastmod></url>', sent = [];
+  const said = await tell({ config: { url: 'https://a.b', indexNowKey: 'k1' }, sitemap, since: '2026-12-27', fetch: async (url, o) => { sent.push([url, o.body]); if (/pubsub/.test(url)) throw new Error('offline'); return { ok: true }; } });
+  assert.deepEqual(JSON.parse(sent[0][1]), { host: 'a.b', key: 'k1', keyLocation: 'https://a.b/k1.txt', urlList: ['https://a.b/x/'] });
+  assert.deepEqual(said, ['IndexNow, 1 pages: told', 'Feed readers: offline']);
+});
+
+test('a filing is not called unannounced when the announcement is known', () => {
+  const r = (name, firstSale, date) => ({ name, firstSale, date }), known = [['SonoMotion', '2026-12-10', 'u1'], ['CodeRabbit', '2026-08-12', 'u2'], ['Exa', '2026-12-09', 'u3']];
+  const [a, b, c] = withNews([r('Sonomotion Inc.', '2026-12-09', '2026-12-28'), r('CodeRabbit Inc.', '2026-12-16', '2026-12-28'), r('Exact Labs, Inc.', '', '2026-12-28')], known);
+  assert.deepEqual([a.announcement, b.announcement, b.earlier.url, c.announcement, c.earlier], ['u1', undefined, 'u2', undefined, undefined]);
+});
+
+test('takes only recent raises and public facts from the two other sites', () => {
+  const s = JSON.parse(readFileSync(join(here, '..', 'store', 'sister.json'), 'utf8'));
+  assert.ok((Date.parse(s.to) - Date.parse(s.from)) / 864e5 < 31 && s.announced.length < 600 && Object.keys(s.investors).length <= 100);
+  assert.ok(s.announced.every((r) => /^https:\/\/projectstartups\.com\/startups\//.test(r.url) && r.investors.length <= 3) && Object.values(s.investors).every((i) => i.rounds.length <= 10));
 });
 
 test('refuses to publish an empty site', () => {

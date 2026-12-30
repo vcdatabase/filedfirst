@@ -388,3 +388,13 @@ test('collecting needs a name and an email first, and wrong input is explained',
   assert.equal((await ask('record', { kind: '__proto__', values: {} })).status, 400);
   assert.equal((await ask('nothing')).status, 404);
 });
+
+test('the investor list can be searched, busiest firm first', async () => {
+  const { createApi } = await import('../src/admin/api.js');
+  const firm = (id, name, offices) => ({ id, name, offices, stages: 'Seed', sectors: 'Fintech', website: `https://${id}` });
+  const raise = (id, investors) => ({ id, origin: 'sheet', name: id, website: `https://${id}.com`, round: 'Seed', amount: '$1M', investors, sector: 'Fintech', hq: 'London, United Kingdom', date: '2026-12-01', status: 'Announced', decision: 'yes' });
+  const db = { raises: [raise('a', ['Beta Capital']), raise('b', ['Beta Capital'])], firms: [firm('alpha.vc', 'Alpha Capital', 'Paris (France)'), firm('beta.vc', 'Beta Capital', 'London (United Kingdom)')], names: {}, people: [], clients: [], leads: [], sales: [], checks: [], todos: [], runs: [], briefs: [], settings: {}, save() {}, newId: (p) => p };
+  const api = createApi({ db, runner: { state: () => ({}), configured: () => true }, files: { place: '', save() {} } }), names = (q) => api.GET.firmlist({ q }).items.map((f) => [f.name, f.count]);
+  assert.deepEqual(names(''), [['Beta Capital', 2], ['Alpha Capital', 0]]);
+  assert.deepEqual(names('fintech paris'), [['Alpha Capital', 0]]);
+});

@@ -1,6 +1,6 @@
-/* Same look as the website: Archivo, white paper, a manila folder and one pen blue. */
+/* Same look as the website: Archivo, white paper, deep teal, and orange for what waits for you. */
 @font-face{font-family:Archivo;src:url(../../../archivo.woff2) format("woff2");font-weight:400 800;font-stretch:100% 115%;font-display:swap}
-:root{color-scheme:light;--manila:#f6d58a;--blue:#1d3fbb;--dark:#16329a;--wash:#fdf3d8;--ink:#1b1b23;--text:#34343e;--soft:#56555f;--line:#e2e2e6;--edge:#9b9aa5;--tint:#faf8f2;--good:#15803d;--warn:#92400e;--warn-wash:#fffbeb;--bad:#b91c1c}
+:root{color-scheme:light;--manila:#07363f;--blue:#0b6e7c;--dark:#07525d;--wash:#dff1f1;--ink:#10262b;--text:#2b4046;--soft:#4d6268;--line:#d9e4e5;--edge:#7b9095;--tint:#f3f9f9;--good:#15803d;--warn:#92400e;--warn-wash:#fffbeb;--bad:#b91c1c}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{scrollbar-gutter:stable}
 body{margin:0;display:grid;grid-template-columns:13.5rem minmax(0,1fr);min-height:100vh;font:400 1rem/1.55 Archivo,system-ui,sans-serif;color:var(--text);background:#fff}
@@ -8,12 +8,13 @@ a{color:var(--blue);text-underline-offset:.15em}a:hover{color:var(--dark)}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}main:focus-visible{outline:0}
 .skip{position:absolute;left:-999px}.skip:focus{left:1rem;top:1rem;background:#fff;padding:.5rem 1rem;z-index:9}
 
+header :focus-visible{outline-color:#fff}
 header{position:sticky;top:0;height:100vh;padding:1.25rem .75rem;background:var(--manila);overflow:auto;display:flex;flex-direction:column}
-.brand{display:flex;align-items:center;gap:.6rem;padding:0 .75rem 1.25rem;font-weight:780;font-stretch:112%;font-size:1.2rem;letter-spacing:-.02em;color:var(--ink);text-decoration:none}
-#saved{margin:auto .75rem 0;padding-top:1.5rem;color:#4a4438;min-height:3rem}#saved.bad{color:#8f1b14}#saved .text{color:var(--dark)}
-nav a{display:flex;justify-content:space-between;align-items:center;min-height:2.5rem;padding:0 .75rem;border-radius:6px;color:var(--text);font-weight:500;text-decoration:none}
-nav a:hover{background:#fbe6b5;color:var(--ink)}nav a[aria-current]{background:#fff;color:var(--ink);font-weight:700}
-nav b{font-weight:600;font-size:.875rem;font-variant-numeric:tabular-nums;color:#4a4438}
+.brand{display:flex;align-items:center;gap:.6rem;padding:0 .75rem 1.25rem;font-weight:780;font-stretch:112%;font-size:1.2rem;letter-spacing:-.02em;color:#fff;text-decoration:none}
+#saved{margin:auto .75rem 0;padding-top:1.5rem;color:#d3e8e9;min-height:3rem}#saved.bad{color:#ffab86}#saved .text{color:#fff}
+nav a{display:flex;justify-content:space-between;align-items:center;min-height:2.5rem;padding:0 .75rem;border-radius:6px;color:#e6f3f3;font-weight:500;text-decoration:none}
+nav a:hover{background:#0c4753;color:#fff}nav a[aria-current]{background:#fff;color:var(--ink);font-weight:700}
+nav b{font-weight:600;font-size:.875rem;font-variant-numeric:tabular-nums;min-width:1.5rem;padding:0 .4rem;border-radius:5px;text-align:center;background:#ff8552;color:#07363f}
 
 main{padding:2rem clamp(1rem,4vw,3rem) 5rem;max-width:80rem;outline:0;min-width:0}
 h1{margin:0;font-size:2.1rem;font-weight:760;font-stretch:110%;line-height:1.1;letter-spacing:-.022em;color:var(--ink);text-wrap:balance}
@@ -35,7 +36,7 @@ textarea{min-height:5rem;resize:vertical;line-height:1.5}input[type=checkbox]{di
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem;margin:0 0 1.25rem}.fields .all{grid-column:1/-1}
 .filters{display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end;margin:0 0 1.25rem}.filters label{flex:1 1 10rem;max-width:18rem}
 .chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.35rem}.chips:empty{display:none}
-.chip{min-height:1.75rem;padding:0 .6rem;font-size:.8125rem;font-weight:500;color:var(--ink);background:var(--wash);border-color:#e8b84a}.chip:hover{background:#fbe6b5;color:var(--ink);border-color:#c89a2f}
+.chip{min-height:1.75rem;padding:0 .6rem;font-size:.8125rem;font-weight:500;color:var(--ink);background:var(--wash);border-color:#9fd4d6}.chip:hover{background:#c9e6e7;color:var(--ink);border-color:#0b6e7c}
 
 /* Jobs */
 .jobs{list-style:none;margin:1.25rem 0 0;padding:0;border-bottom:1px solid var(--line)}
@@ -79,7 +80,7 @@ iframe{width:100%;height:42rem;border:1px solid var(--line);border-radius:6px;ba
 .good{color:var(--good)}.bad{color:var(--bad)}
 .empty{padding:2.5rem 0;max-width:40rem}
 dialog{width:min(100% - 2rem,46rem);max-height:calc(100vh - 3rem);padding:1.5rem;border:1px solid var(--line);border-radius:12px;color:var(--text)}dialog::backdrop{background:rgb(17 24 39/.45)}dialog h2{margin:0 0 1rem}
-#notice{position:fixed;left:50%;bottom:1.5rem;transform:translateX(-50%);z-index:20}#notice div{display:flex;gap:1rem;align-items:center;max-width:min(92vw,40rem);padding:.8rem 1.1rem;color:#fff;background:var(--ink);border-radius:6px;box-shadow:0 8px 24px rgb(17 24 39/.2)}#notice .text{color:#f6d58a}#notice .failed{background:var(--bad)}
+#notice{position:fixed;left:50%;bottom:1.5rem;transform:translateX(-50%);z-index:20}#notice div{display:flex;gap:1rem;align-items:center;max-width:min(92vw,40rem);padding:.8rem 1.1rem;color:#fff;background:var(--ink);border-radius:6px;box-shadow:0 8px 24px rgb(17 24 39/.2)}#notice .text{color:#5fd6cf}#notice .failed{background:var(--bad)}
 
 @media(max-width:900px){body{display:block}header{position:static;height:auto;display:flex;align-items:center;gap:1rem;padding:.6rem 1rem;flex-direction:row}#saved{display:none}#saved.bad{display:block;margin:0;padding:0;min-height:0}.brand{padding:0;font-size:1rem;white-space:nowrap}nav{display:flex;flex-wrap:wrap}.tabs a{white-space:nowrap}nav a{gap:.4rem;min-height:2.25rem;white-space:nowrap}.two,.desk{grid-template-columns:minmax(0,1fr)}.pick{max-height:16rem;border-right:0;border:1px solid var(--line);border-radius:6px;margin-bottom:1.5rem}}
 @media(max-width:560px){nav,.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tabs a{margin-bottom:0}.jobs li{grid-template-columns:minmax(0,1fr) auto}.jobs .minutes{display:none}.ledger thead{display:none}.ledger,.ledger tbody,.ledger tr,.ledger th,.ledger td{display:block;padding:0;border:0}.ledger tr{padding:.6rem 0;border-top:1px solid var(--line)}.wide{display:none}.brand span{display:none}button kbd{display:none}.chart{overflow-x:auto}.chart svg{min-width:40rem}}

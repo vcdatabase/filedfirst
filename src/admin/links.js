@@ -10,6 +10,7 @@ export function readdress(db, today) {
   for (const todo of db.todos) {
     if (todo.setup === 'repo') Object.assign(todo, { done: todo.done || today, link: REPO, notes: '' }); // it exists now
     else todo.link = right(todo.link);
+    if (todo.setup === 'pages' && !todo.done) todo.done = today; // the website went live on December 30, 2026
   }
   db.settings.site = right(db.settings.site);
   return JSON.stringify([db.todos, db.settings.site]) !== old;
