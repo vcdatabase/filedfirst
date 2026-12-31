@@ -11,7 +11,7 @@ import { Problem, RUN_AT, createApi, localToday } from './api.js';
 const HOME = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', woff2: 'font/woff2', png: 'image/png' };
 // The same addresses as on the website, so both versions use the same page.
-const FILES = Object.fromEntries([['/', 'src/admin/ui/index.html'], ...['app.js', 'screens.js', 'charts.js', 'style.css'].map((name) => [`/src/admin/ui/${name}`, `src/admin/ui/${name}`]), ['/src/website/names.js', 'src/website/names.js'], ['/archivo.woff2', 'site-assets/archivo.woff2'], ['/favicon.svg', 'site-assets/favicon.svg']]);
+const FILES = Object.fromEntries([['/', 'src/admin/ui/index.html'], ...['app.js', 'screens.js', 'charts.js', 'style.css'].map((name) => [`/src/admin/ui/${name}`, `src/admin/ui/${name}`]), ['/src/website/names.js', 'src/website/names.js'], ['/geist.woff2', 'site-assets/geist.woff2'], ['/favicon.svg', 'site-assets/favicon.svg']]);
 
 export function createPanel({ folder, port, home = HOME, today = localToday, log = console.log }) {
   const db = openDb(folder), out = join(folder, 'briefs');

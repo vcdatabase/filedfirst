@@ -77,7 +77,7 @@ test('builds every page, escapes names, hides reviews, and every link works', ()
   for (const preview of [false, true]) {
     const root = home(records, { from: '2026-11-15', to: '2026-12-28' }), result = build({ root, today: '2026-12-30', preview }), out = result.out;
     assert.deepEqual([result.months, result.complete, result.companies, result.recent], [['2026-11'], ['2026-11'], 3, 2]);
-    const pages = readdirSync(out, { recursive: true }).map((f) => f.replaceAll('\\', '/')).filter((f) => f.endsWith('.html')), titles = new Set();
+    const pages = readdirSync(out, { recursive: true }).map((f) => f.replaceAll('\\', '/')).filter((f) => f.endsWith('.html') && !/^google\w*\.html$/.test(f)), titles = new Set();
     assert.ok(pages.length > 125, `${pages.length} pages`);
     for (const file of pages) {
       const html = readFileSync(join(out, file), 'utf8'), [, title] = /<title>([^<]+)</.exec(html), [, description] = /name="description" content="([^"]+)"/.exec(html);

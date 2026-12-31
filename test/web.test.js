@@ -273,7 +273,7 @@ test('joins filings, announcements, websites and investors in one file', async (
   keep('firms', [{ id: 'nina.example', name: 'Nina Capital', website: 'https://nina.example/', linkedin: 'https://www.linkedin.com/company/nina/' }]);
   // Already in the main sheet, announced three weeks before its filing and never in today's news.
   keep('raises', [{ id: 'm1', origin: 'sheet', name: 'Substrate Biotechnologies', website: '', round: 'Series A', amount: '$38.4M', investors: ['Test Growth Partners'], hq: 'London, United Kingdom', date: new Date(Date.parse(today) - 21 * 86_400_000).toISOString().slice(0, 10), press: 'https://news.example/substrate', status: 'Announced', decision: 'yes' }]);
-  const out = await new Promise((done) => execFile(process.execPath, [join(here, '..', 'src', 'scrape.js'), '1', '--publish'], { env: { ...process.env, SEC_BASE: base, WEB_BASE: base, SCRAPER_HOME: home, PRIVATE_DIR: own, SEC_CONTACT: 'Tester secret@example.com', WAIT_SCALE: '0' } }, (error, a, b) => done(a + b)));
+  const out = await new Promise((done) => execFile(process.execPath, [join(here, '..', 'src', 'scrape.js'), '1', '--publish'], { env: { ...process.env, GITHUB_ACTIONS: '', SEC_BASE: base, WEB_BASE: base, SCRAPER_HOME: home, PRIVATE_DIR: own, SEC_CONTACT: 'Tester secret@example.com', WAIT_SCALE: '0' } }, (error, a, b) => done(a + b)));
   assert.match(out, /9 read \+ 0 failed/, out);
   const file = join(home, 'output', `funding-${today}.xlsx`), funding = readTab(file, 'Funding');
 

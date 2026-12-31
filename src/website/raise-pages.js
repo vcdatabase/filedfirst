@@ -1,6 +1,7 @@
 // Pages made from store/filings.jsonl: the home page, the lists of new raises and one page per raise.
 import { trail } from './insight-pages.js';
 import { announcedTable, bars, brand, columns, crumbs, day, esc, facts, industry, investorsTable, list, listTabs, monthName, num, offer, pct, plural, raisesTable, ranges, shortPlace, signup, stamp, track, trackKey, usState, usd } from './parts.js';
+import { USES } from './use-pages.js';
 import { finder, inline, marketName, placeName, slugOf } from './words.js';
 
 /** A short address for every raise that never changes: the first raise of a company gets its name, later ones add the date. */
@@ -175,7 +176,7 @@ export function searchIndex(d, records, guides, tag, told, page = () => '') {
     ...d.places.map((p) => [p.name, 'Place', `places/${p.slug}`, plural(p.count, 'raise'), (p.inside ?? '').toLowerCase()]),
     ...d.rounds.map((r) => [r.name, 'Round', `rounds/${r.slug}`, `Middle ${usd(r.median)}`, 'round size average']),
     ...guides.map((g) => [g.name, 'Guide', `guides/${g.slug}`, '', '']),
-    ['Round size checker', 'Tool', 'round-size-checker', '', 'calculator compare'], ['Not announced', 'List', 'not-announced', '', 'quiet stealth unannounced'], [`Startup funding in ${d.to.slice(0, 4)}`, 'Report', `reports/startup-funding-${d.to.slice(0, 4)}`, '', 'statistics'], ['Announced raises', 'List', 'announced', '', 'news press'], ['Pricing', 'Page', 'pricing', '', 'plans cost'],
+    ['Round size checker', 'Tool', 'round-size-checker', '', 'calculator compare'], ['Funded this week', 'List', 'this-week', '', 'new latest weekly'], ...USES.map((u) => [u.name, 'Page', `for/${u.slug}`, '', 'sales leads']), ['Not announced', 'List', 'not-announced', '', 'quiet stealth unannounced'], [`Startup funding in ${d.to.slice(0, 4)}`, 'Report', `reports/startup-funding-${d.to.slice(0, 4)}`, '', 'statistics'], ['Announced raises', 'List', 'announced', '', 'news press'], ['Pricing', 'Page', 'pricing', '', 'plans cost'],
     ...d.investors.map((i) => [i.name, 'Investor', page(i.url) || (i.url ? tag(i.url, 'search') : 'investors'), `${plural(i.count, 'raise')} in ${d.to.slice(0, 4)}`, i.markets.map(inline).join(' ').toLowerCase()]),
   ];
 }

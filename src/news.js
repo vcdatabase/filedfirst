@@ -81,14 +81,14 @@ const PRN = 'https://www.prnewswire.com/news-releases/financial-services-latest-
 export const SOURCES = [
   { name: 'PR Newswire', kind: 'company', lists: ['venture-capital-list', 'financing-agreements-list'].map((list) => (page) => `${PRN}/${list}/?page=${page}&pagesize=100`), read: readPrNewswire },
   { name: 'Business Wire', kind: 'company', lists: ['industry/venture-capital', 'subject/funding'].map((list) => (page) => `${BW}/${list}?page=${page}`), pages: 12, read: readBusinessWire },
-  { name: 'GlobeNewswire', kind: 'company', feeds: ['https://www.globenewswire.com/RssFeed/subjectcode/17-Financing%20Agreements/feedTitle/GlobeNewswire%20-%20Financing%20Agreements'], read: readFeed },
-  { name: 'Tech.eu', kind: 'news', feeds: ['https://tech.eu/sitemap/news.xml'], read: readNewsSitemap }, // it asks programs not to use its RSS feed
+  { name: 'Tech.eu', kind: 'news', feeds: ['https://tech.eu/sitemap/news.xml'], read: readNewsSitemap, resting: true }, // it asks programs not to use its RSS feed
   { name: 'YourStory', kind: 'news', feeds: ['https://yourstory.com/feed'], read: readFeed }, // it asks programs not to use its search page
   { name: 'EU-Startups', kind: 'news', feeds: ['https://www.eu-startups.com/feed/'], read: readFeed, only: (item) => item.tags.includes('Funding') },
-  { name: 'TechCrunch', kind: 'news', feeds: ['https://techcrunch.com/category/venture/feed/', 'https://techcrunch.com/category/startups/feed/'], read: readFeed },
+  { name: 'TechCrunch', kind: 'news', feeds: ['https://techcrunch.com/category/fundraising/feed/', 'https://techcrunch.com/category/startups/feed/'], read: readFeed }, // its venture feed is about funds, not startups
+  { name: 'SiliconANGLE', kind: 'news', feeds: ['https://siliconangle.com/feed/'], read: readFeed },
+  { name: 'The SaaS News', kind: 'copy', feeds: ['https://www.thesaasnews.com/rss/'], read: readFeed }, // the feed carries every article in full
   { name: 'AlleyWatch', kind: 'news', feeds: ['https://www.alleywatch.com/feed/'], read: readFeed },
   { name: 'VC News Daily', kind: 'copy', feeds: ['https://vcnewsdaily.com/'], read: readVcNewsDaily },
-  { name: 'FinSMEs', kind: 'copy', feeds: ['https://www.finsmes.com/feed'], read: readFeed, headlineOnly: true }, // its articles refuse programs; its feed is public
 ];
 
 /** Every article the source lists since `from`. A list that fails doesn't stop the source's other lists. */
@@ -113,9 +113,10 @@ async function listArticles(web, source, { from, today }) {
   return { items: [...found.values()].filter((item) => !item.date || item.date >= from), problem: [...new Set(problems)].join('; ') };
 }
 
+// GlobeNewswire, Tech.eu and FinSMEs refuse programs that run on GitHub (HTTP 403, December 2026). That is respected: they are not asked there.
 export async function collectNews(web, { from, today, known, log = console.log }) {
-  const deals = [], skipped = [], results = [];
-  await pool(SOURCES, SOURCES.length, async (source) => {
+  const deals = [], skipped = [], results = [], asked = SOURCES.filter((source) => !source.resting || !process.env.GITHUB_ACTIONS);
+  await pool(asked, asked.length, async (source) => {
     const { items, problem } = await listArticles(web, source, { from, today });
     const useful = items.filter((item) => {
       if (source.only && !source.only(item)) return false;

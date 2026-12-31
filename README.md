@@ -41,4 +41,4 @@ npm run zip        everything in the last commit as one file, for the upload abo
 
 The panel's data (customers, sales, investor contacts, the private key) is kept in the panel only. The nightly results in `store/panel/` are locked with `panel-key.json`, and only the panel can open them. `store/insights.json` holds counts and the largest raises, not the full list.
 
-The font is Archivo, under the licence in `site-assets/archivo-license.txt`.
+The font is Geist, under the licence in `site-assets/geist-license.txt`.

@@ -24,7 +24,7 @@ export function buildPanel({ root, out }) {
   const ui = 'src/admin/ui';
   rmSync(out, { recursive: true, force: true });
   for (const file of [...modulesOf(root, `${ui}/app.js`), `${ui}/style.css`]) { mkdirSync(join(out, dirname(file)), { recursive: true }); cpSync(join(root, file), join(out, file)); }
-  for (const file of ['favicon.svg', 'archivo.woff2']) cpSync(join(root, 'site-assets', file), join(out, file));
+  for (const file of ['favicon.svg', 'geist.woff2']) cpSync(join(root, 'site-assets', file), join(out, file));
   const page = readFileSync(join(root, ui, 'index.html'), 'utf8').replace('<html lang="en">', '<html lang="en" data-panel="online">').replace('</title>', `</title>\n<meta name="claude:search" content="${ABOUT}">`);
   writeFileSync(join(out, 'index.html'), page);
 }

@@ -81,7 +81,7 @@ const short = ({ raise }) => `<tr><td style="padding:8px 12px 8px 0;border-top:1
 function page({ title, from, to, client, facts, body, about }, owner, sample) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escape(title)}</title></head>
 <body style="margin:0;background:#ffffff"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 20px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;text-align:left;font:16px/1.55 Archivo,-apple-system,'Segoe UI',Arial,sans-serif;color:${TEXT}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;text-align:left;font:16px/1.55 Geist,-apple-system,'Segoe UI',Arial,sans-serif;color:${TEXT}">
 <tr><td style="padding-bottom:20px"><h1 style="margin:0 0 4px;font-size:27px;line-height:1.2;letter-spacing:-.02em;color:${INK}">${escape(title)}</h1>
 <p style="margin:0;color:${SOFT}">${escape(niceDate(from))} to ${escape(niceDate(to))}.${client.company ? ` ${sample ? 'A free sample' : 'Prepared'} for ${escape(client.company)}.` : sample ? ' A free sample.' : ''}</p></td></tr>
 <tr><td style="padding-bottom:20px">${facts.map((fact) => `<p style="margin:0 0 6px">${escape(fact)}</p>`).join('')}</td></tr>

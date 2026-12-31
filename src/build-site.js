@@ -11,6 +11,7 @@ import { context, layout } from './website/layout.js';
 import { brand, day, esc, monthName, plural, shortPlace, usd } from './website/parts.js';
 import { announcedPage, home, missing, monthPage, quietPage, raisePage, raisesPage, searchIndex, searchPage, withSlugs } from './website/raise-pages.js';
 import { GUIDES, about, guidePage, guidesIndex, pricing, privacy, terms } from './website/text-pages.js';
+import { USES, usePage, weekPage } from './website/use-pages.js';
 import { withNews } from './told.js';
 import { marketName, slugOf } from './website/words.js';
 
@@ -65,6 +66,8 @@ export function build({ root = ROOT, today = new Date().toISOString().slice(0, 1
   const counts = { raises: recent.length, 'not-announced': recent.filter((r) => !r.announcement).length, announced: told.announced.length };
   write('', (ctx) => home(ctx, d, recent, told), newest);
   write('raises', (ctx) => raisesPage(ctx, recent, coverage, months, counts), newest);
+  write('this-week', (ctx) => weekPage(ctx, d, recent, told), newest);
+  for (const use of USES) write(`for/${use.slug}`, (ctx) => usePage(ctx, d, recent, use), newest);
   write('not-announced', (ctx) => quietPage(ctx, recent, counts), newest);
   write('announced', (ctx) => announcedPage(ctx, told, counts), told.to);
   for (const i of d.investors) if (investor(i.url)) write(investor(i.url), (ctx) => investorPage(ctx, d, i, told.investors[firmOf(i.url)]));
@@ -88,7 +91,7 @@ export function build({ root = ROOT, today = new Date().toISOString().slice(0, 1
   if (config.indexNowKey) save(`${config.indexNowKey}.txt`, config.indexNowKey);
   save('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${config.url}/sitemap.xml\n`);
   save('feed.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><atom:link rel="hub" href="https://pubsubhubbub.appspot.com/"/><atom:link rel="self" type="application/rss+xml" href="${config.url}/feed.xml"/><title>${esc(config.name)}: new raises</title><link>${config.url}/</link><description>Startups that just raised money, from their SEC filings</description>${recent.slice(0, 50).map((r) => `<item><title>${esc(brand(r.name))} raised ${usd(r.raised)}</title><link>${config.url}/raises/${r.slug}/</link><guid isPermaLink="false">${r.id}</guid><pubDate>${new Date(`${r.date}T12:00:00Z`).toUTCString()}</pubDate><description>${esc(`${r.about ? `${r.about} ` : ''}${shortPlace(r)}. ${r.announcement ? 'Announced.' : 'No announcement found.'}`)}</description></item>`).join('')}</channel></rss>\n`);
-  const important = ['', 'raises', 'not-announced', 'markets', 'places', 'rounds', 'investors', 'announced', `reports/startup-funding-${d.to.slice(0, 4)}`, 'round-size-checker', ...GUIDES.map((g) => `guides/${g.slug}`), 'about', 'pricing'];
+  const important = ['', 'this-week', 'raises', 'not-announced', 'markets', 'places', 'rounds', 'investors', 'announced', `reports/startup-funding-${d.to.slice(0, 4)}`, 'round-size-checker', ...GUIDES.map((g) => `guides/${g.slug}`), 'about', 'pricing'];
   save('llms.txt', `# ${config.name}\n\n> Startups that just raised money, found in SEC Form D filings and checked against announcements. Also round sizes, markets, places and active investors, counted from ${d.all.count} raises announced ${day(d.from)} to ${day(d.to)}.\n\n${important.map((path) => { const p = pages.find((x) => x.path === path); return `- [${p.title.replace(` | ${config.name}`, '')}](${config.url}/${path && `${path}/`}): ${p.description}`; }).join('\n')}\n`);
 
   // The draft of the monthly email is written once, when the month is over. It never overwrites the owner's changes.
