@@ -11,6 +11,7 @@ export function withSlugs(records) {
     const name = slugOf(brand(r.name)) || r.id;
     r.slug = [name, `${name}-${r.date}`, `${name}-${r.id}`].find((s) => !taken.has(s) && !/^\d{4}-\d\d$/.test(s));
     taken.add(r.slug);
+    r.markets ??= []; r.shown = r.markets.map(marketName);
     r.words = [r.name, ...(r.markets ?? []).flatMap((m) => [m, marketName(m)])].join(' '); // what the filter on the list looks through, besides what is visible
   }
   return records;
@@ -19,19 +20,25 @@ export function withSlugs(records) {
 const words = (r) => [brand(r.name), r.name, r.about, industry(r.industry), ...(r.markets ?? []).map(marketName), r.place].join(' ').toLowerCase();
 const quiet = (records) => records.filter((r) => !r.announcement);
 const total = (records) => records.reduce((sum, r) => sum + r.raised, 0);
-const dates = (records) => { const all = records.map((r) => r.date).sort(); return all[0] === all.at(-1) ? `on ${day(all[0])}` : `from ${day(all[0])} to ${day(all.at(-1))}`; };
+const dates = (records) => { const all = records.map((r) => r.date).sort(); const [a, b] = [all[0], all.at(-1)]; return a === b ? `on ${day(a)}` : `${a.slice(0, 4) === b.slice(0, 4) ? day(a).replace(/, \d{4}$/, '') : day(a)} to ${day(b)}`; };
 
 /** Works on the table under it. Without JavaScript the form stays hidden and every row shows. */
-function filters(records, { announced = false } = {}) {
-  const places = [...new Set(records.map((r) => (announced ? r.area : usState(r.region))))].filter(Boolean).sort();
-  return `<form id="filters" class="filters${announced ? ' three' : ''}" hidden><div class="grow"><label for="q">Company, market or city</label><input id="q" type="search" autocomplete="off"></div><div><label for="region">State or country</label><select id="region"><option value="">All</option>${places.map((p) => `<option>${esc(p)}</option>`).join('')}</select></div><div><label for="min">Raised at least</label><select id="min"><option value="0">Any amount</option><option value="1000000">$1M</option><option value="5000000">$5M</option><option value="10000000">$10M</option><option value="50000000">$50M</option></select></div><div${announced ? ' hidden' : ''}><label for="told">Announced?</label><select id="told"><option value="">Either</option><option value="0">Not found</option><option value="1">Announced</option></select></div><div><label for="sort">Sort by</label><select id="sort"><option value="date">Newest</option><option value="raised">Largest</option></select></div><div class="grow tools"><label class="tick"><input type="checkbox" id="mine"> Saved only</label><button type="button" class="text" id="clear" hidden>Clear filters</button><button type="button" class="text" id="share">Copy link to this view</button></div></form><p id="count" class="note" role="status"></p>`;
+function filters(records, { announced = false, short = false } = {}) {
+  const tally = (names) => { const n = new Map(); for (const name of names) if (name) n.set(name, (n.get(name) ?? 0) + 1); return [...n]; };
+  const places = tally(records.map((r) => (announced ? r.area : usState(r.region)))).sort((a, b) => a[0].localeCompare(b[0])), markets = tally(records.flatMap((r) => r.markets.map(marketName))).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const options = (list) => list.map(([name, n]) => `<option value="${esc(name)}">${esc(name)} (${n})</option>`).join(''), chip = (id, value, text) => `<button type="button" class="chip" data-set="${id}" data-to="${esc(value)}" aria-pressed="false">${esc(text)}</button>`;
+  const bare = records.filter((r) => !r.markets.length).length, field = (id, label, body, show = true) => `<div${show ? '' : ' hidden'}><label for="${id}">${label}</label><select id="${id}">${body}</select></div>`;
+  return `<form id="filters" class="filters${short ? ' short' : ''}" hidden><div class="chips" role="group" aria-label="Quick filters">${[!announced && chip('told', '0', 'Not announced'), chip('min', '10000000', '$10M or more'), ...markets.slice(0, short ? 3 : 5).map(([m]) => chip('market', m, m)), chip('sort', 'raised', 'Largest first')].filter(Boolean).join('')}</div>
+<div class="grow"><label for="q">Company, market or city</label><input id="q" type="search" autocomplete="off"></div>${field('market', 'Market', `<option value="">All</option>${options(markets)}${bare ? `<option value="-">Not known (${bare})</option>` : ''}`)}${field('region', 'State or country', `<option value="">All</option>${options(places)}`)}${field('min', 'Raised at least', '<option value="0">Any amount</option><option value="1000000">$1M</option><option value="5000000">$5M</option><option value="10000000">$10M</option><option value="50000000">$50M</option>')}${field('told', 'Announced?', '<option value="">Either</option><option value="0">Not found</option><option value="1">Announced</option>', !announced)}${field('sort', 'Sort by', '<option value="date">Newest</option><option value="raised">Largest</option><option value="name">Name</option><option value="place">Place</option>')}
+<div class="tools"><p id="count" class="note" role="status"></p><label class="tick"><input type="checkbox" id="mine"> Saved only</label><button type="button" class="text" id="clear" hidden>Clear filters</button>${short ? '' : '<button type="button" class="text" id="share">Copy link to this view</button>'}</div></form>`;
 }
-const listOf = (ctx, records, announced = false) => `${filters(records, { announced })}${announced ? announcedTable(ctx, records, { id: 'raises' }) : `${trackKey}${raisesTable(ctx, records, { id: 'raises' })}`}<p id="none" hidden>No raise matches. Clear a filter or try a shorter word.</p><p><button id="more" type="button" class="quiet" hidden>Show 100 more</button></p>`;
+const listOf = (ctx, records, { announced = false, limit = 0 } = {}) => `${filters(records, { announced, short: limit > 0 })}${announced ? announcedTable(ctx, records, { id: 'raises' }) : `${trackKey}${raisesTable(ctx, records, { id: 'raises', limit })}`}<p id="none" hidden>No raise matches. Clear a filter or try a shorter word.</p><p class="after"><button id="more" type="button" class="quiet" hidden>Show more</button></p>`;
 const FILED = 'The date is the day the filing appeared on the SEC\'s list. The company says how much it has raised so far, and that can be part of a larger round.';
 
 export function home(ctx, d, records, told) {
-  const Y = d.to.slice(0, 4), find = finder(d), recent = records.slice(0, 6), hidden = quiet(records), Q = (text) => `<a href="${ctx.to('search')}?q=${encodeURIComponent(text)}">${text}</a>`, up = d.changes.filter((c) => c.shareNow > c.shareThen).slice(0, 2), city = d.places.filter((p) => p.kind === 'city')[0];
+  const Y = d.to.slice(0, 4), find = finder(d), hidden = quiet(records), Q = (text) => `<a href="${ctx.to('search')}?q=${encodeURIComponent(text)}">${text}</a>`, up = d.changes.filter((c) => c.shareNow > c.shareThen).slice(0, 2), city = d.places.filter((p) => p.kind === 'city')[0];
   const one = hidden.filter((r) => r.firstSale && r.about).sort((a, b) => b.raised - a.raised)[0], now = [...d.investors].sort((a, b) => b.last90 - a.last90).slice(0, 6);
+  const share = (name, x) => [`${name}: ${plural(x.count, 'raise')}`, `${pct(x.count / d.all.count)} of the raises announced in ${Y}.${x.median ? ` The middle one was ${usd(x.median)}.` : ''}`];
   return {
     title: `${ctx.config.name}: startups that just raised money, from SEC filings`, wide: true,
     description: 'See which startups raised money before the news does. New SEC filings every day, checked against announcements, with round sizes and active investors by market.',
@@ -42,21 +49,22 @@ export function home(ctx, d, records, told) {
 <p class="try">Try ${Q('Robotics')}, ${Q('London')} or ${Q('Sequoia')}</p></div>
 ${one ? `<a class="story" href="${ctx.to(`raises/${one.slug}`)}"><strong>${esc(brand(one.name))}</strong><span>${esc(one.about)}</span><ol><li><b>${day(one.firstSale)}</b>First money in</li><li><b>${day(one.date)}</b>${usd(one.raised)} filed with the SEC</li><li><b>No announcement found</b>Not in the places we check</li></ol></a>` : ''}
 </div></section>
-<section class="strip" aria-label="In numbers"><div class="wrap"><dl><div><dt>Raises filed ${dates(records)}</dt><dd>${num(records.length)}</dd></div><div><dt>No announcement found</dt><dd>${num(hidden.length)}</dd></div>${told ? `<div><dt>Raises announced since ${day(told.from).replace(/, \d{4}$/, '')}</dt><dd>${num(told.announced.length)}</dd></div>` : ''}<div><dt>Raises behind our ${Y} numbers</dt><dd>${num(d.all.count)}</dd></div></dl></div></section>
+<section class="strip" aria-label="In numbers"><div class="wrap"><dl><div><dt>Raises filed, ${dates(records)}</dt><dd>${num(records.length)}</dd></div><div><dt>No announcement found</dt><dd>${num(hidden.length)}</dd></div>${told ? `<div><dt>Raises announced since ${day(told.from).replace(/, \d{4}$/, '')}</dt><dd>${num(told.announced.length)}</dd></div>` : ''}<div><dt>Raises behind our ${Y} numbers</dt><dd>${num(d.all.count)}</dd></div></dl></div></section>
 <div class="wrap">
-<section aria-labelledby="latest"><div class="head"><h2 id="latest">Newest filings</h2><a href="${ctx.to('raises')}">See all ${num(records.length)}</a></div>${trackKey}
-${raisesTable(ctx, recent)}</section>
-${told ? `<section aria-labelledby="told"><div class="head"><h2 id="told">Just announced</h2><a href="${ctx.to('announced')}">See all ${num(told.announced.length)}</a></div>
+<section aria-labelledby="latest"><div class="head"><h2 id="latest">Newest filings <small>to ${day(records[0].date)}</small></h2><a href="${ctx.to('raises')}">See all ${num(records.length)} filings</a></div>
+${listOf(ctx, records.slice(0, 80), { limit: 8 })}</section>
+${told ? `<section aria-labelledby="just"><div class="head"><h2 id="just">Just announced <small>to ${day(told.to)}</small></h2><a href="${ctx.to('announced')}">See all ${num(told.announced.length)} announcements</a></div>
 ${announcedTable(ctx, told.announced.filter((r) => r.amount && r.investors.length).slice(0, 5))}</section>` : ''}
 </div>
 <section class="band" aria-labelledby="year"><div class="wrap"><h2 id="year">Startup funding in ${Y}</h2><p class="lead">${up.length ? `${esc(list(up.map((c) => marketName(c.name))))} took a bigger share during the year.` : ''} ${esc(city.name)} had more raises than any other city.</p>
-<div class="two"><section aria-labelledby="h-sizes"><h3 id="h-sizes">How big is a normal round?</h3>${ranges(ctx, d.rounds)}<p class="note">The mark is the middle round. The bar holds half of all rounds. <a href="${ctx.to('round-size-checker')}">Compare your own round</a></p></section>
+<div class="two"><section aria-labelledby="h-sizes"><h3 id="h-sizes">How big is a normal round?</h3>${ranges(ctx, d.rounds)}<p class="note">The mark is the middle round. The bar holds half of all rounds.</p><p><a href="${ctx.to('rounds')}">See every round size</a>, or <a href="${ctx.to('round-size-checker')}">compare your own</a></p></section>
 <section aria-labelledby="h-months"><h3 id="h-months">Raises per month</h3>${columns(d.months, d.all.months, `Raises announced per month: ${d.months.map((m, i) => `${monthName(m)} ${d.all.months[i]}`).join(', ')}`)}<p class="note">${monthName(d.months.at(-1)).split(' ')[0]} runs to ${day(d.to)}. <a href="${ctx.to(`reports/startup-funding-${Y}`)}">Read the ${Y} report</a></p></section></div>
-<div class="two"><section aria-labelledby="h-inv"><h3 id="h-inv">Who is investing now?</h3>${investorsTable(ctx, now, { recent: true })}<p><a href="${ctx.to('investors')}">See ${d.investors.length} investors</a></p></section>
-<section aria-labelledby="mk"><h3 id="mk">Biggest markets</h3>${bars(ctx, d.markets.slice(0, 7).map((m) => ({ name: marketName(m.name), count: m.count, path: find.market(m.name) })))}<p><a href="${ctx.to('markets')}">Compare ${d.markets.length} markets</a></p></section></div></div></section>
+<div class="two"><section aria-labelledby="mk"><h3 id="mk">Busiest markets</h3>${bars(ctx, d.markets.slice(0, 7).map((m) => ({ name: marketName(m.name), count: m.count, path: find.market(m.name), tip: share(marketName(m.name), m) })))}<p><a href="${ctx.to('markets')}">Compare ${d.markets.length} markets</a></p></section>
+<section aria-labelledby="pl"><h3 id="pl">Busiest places</h3>${bars(ctx, [...d.places].filter((p) => p.kind === 'country').slice(0, 3).concat(d.places.filter((p) => p.kind === 'city').slice(0, 4)).map((p) => ({ name: p.name, count: p.count, path: `places/${p.slug}`, tip: share(p.name, p) })))}<p><a href="${ctx.to('places')}">Compare ${d.places.length} places</a></p></section></div>
+<section aria-labelledby="h-inv"><h3 id="h-inv">Who is investing now?</h3>${investorsTable(ctx, now, { recent: true, detail: true })}<p class="after"><a href="${ctx.to('investors')}">See ${d.investors.length} investors</a></p></section></div></section>
 <div class="wrap">
 <section class="use" aria-labelledby="use"><h2 id="use">What people do with this</h2><dl>
-<div><dt>Sell or recruit</dt><dd>Reach a startup while the money is new. Start with raises that have no announcement yet. <a href="${ctx.to('not-announced')}">See who is quiet</a></dd></div>
+<div><dt>Sell or recruit</dt><dd>Reach a startup while the money is new. Pages for <a href="${ctx.to('for/recruiters')}">recruiters</a> and <a href="${ctx.to('for/agencies')}">agencies</a>.</dd></div>
 <div><dt>Raise a round</dt><dd>See which investors backed startups like yours this year. <a href="${esc(ctx.tag('https://vclistnetwork.com/find-my-investors/', 'home'))}">Find my investors</a> on VCListNetwork.</dd></div>
 <div><dt>Write or research</dt><dd>Use the round sizes and market numbers, with a link to the source. <a href="${ctx.to('rounds')}">See round sizes</a></dd></div></dl></section>
 <section class="how" aria-labelledby="how"><h2 id="how">Where this comes from</h2><ol><li><b>The filing.</b> A company that raises money privately in the US usually has 15 days to report it to the SEC on a form called Form D. <a href="${ctx.to('guides/what-is-sec-form-d')}">How to read one</a></li><li><b>The check.</b> We leave out investment funds, property and listed companies. Then we look for the company's website and an announcement.</li><li><b>The proof.</b> Every new filing links to the original, so you can check it yourself. When something is not stated, we say so. <a href="${ctx.to('about')}">How we check</a></li></ol></section>
@@ -75,7 +83,7 @@ export function announcedPage(ctx, told, counts) {
 <h1>Startups that announced a raise</h1>
 <p class="lead">${plural(list.length, 'raise')} worth about ${usd(sum)}, announced ${day(told.from)} to ${day(told.to)}, with the investors who were named.</p>
 ${listTabs(ctx, 'announced', counts)}
-${listOf(ctx, list, true)}
+${listOf(ctx, list, { announced: true })}
 <p class="note">Collected for ProjectStartups, where each name opens a full profile with a link to the announcement. For the whole year, <a href="${esc(ctx.tag('https://projectstartups.com/pages/', 'announced'))}">browse its lists by market, place and round</a>.</p>
 ${signup(ctx)}
 ${offer(ctx)}`,

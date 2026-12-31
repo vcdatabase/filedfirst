@@ -70,31 +70,61 @@
     search.value = start; search.addEventListener('input', show); show(); search.focus();
   }
 
-  // Filters over the list of raises
-  const filters = $('filters'), table = $('raises');
+  // Filters, sorting and totals over the list of raises
+  const filters = $('filters'), table = $('raises'), cash = (v) => { const [size, unit] = v >= 999.5e6 ? [1e9, 'B'] : v >= 999500 ? [1e6, 'M'] : [1e3, 'K'], n = v / size; return `$${n >= 100 || size < 1e6 ? Math.round(n) : +n.toFixed(1)}${unit}`; };
   if (filters && table) {
-    const body = table.tBodies[0], rows = [...body.rows].map((row) => ({ row, text: plain(`${row.textContent} ${row.dataset.words ?? ''}`), ...row.dataset, raised: Number(row.dataset.raised) }));
-    const boxes = ['q', 'region', 'min', 'told', 'sort'].map($), starts = boxes.map((b) => b.value), given = new URLSearchParams(location.search);
+    const body = table.tBodies[0], rows = [...body.rows].map((row) => ({ row, text: plain(`${row.textContent} ${row.dataset.words ?? ''}`), name: row.querySelector('th a').textContent, ...row.dataset, markets: (row.dataset.markets ?? '').split('|').filter(Boolean), raised: Number(row.dataset.raised) }));
+    const boxes = ['q', 'market', 'region', 'min', 'told', 'sort'].map($), starts = boxes.map((b) => b.value), given = new URLSearchParams(location.search), first = Number(table.dataset.limit) || 100, step = first < 100 ? 20 : 100;
     boxes.forEach((b, i) => { b.value = given.get(b.id) ?? starts[i]; if (b.selectedIndex === -1) b.value = starts[i]; });
-    let limit = 100;
+    const by = { date: (a, b) => b.date.localeCompare(a.date) || b.raised - a.raised, raised: (a, b) => b.raised - a.raised, name: (a, b) => a.name.localeCompare(b.name), place: (a, b) => a.place.localeCompare(b.place) || b.raised - a.raised };
+    let limit = first, turned = false;
+    const heads = all('thead th[data-by]', table);
     const show = () => {
-      const words = plain($('q').value).trim().split(/\s+/), hits = rows.filter((r) => words.every((w) => r.text.includes(w)) && (!$('region').value || r.region === $('region').value) && (!$('told').value || r.told === $('told').value) && (!$('mine').checked || saved.has(r.id)) && r.raised >= Number($('min').value));
-      hits.sort($('sort').value === 'raised' ? (a, b) => b.raised - a.raised : (a, b) => b.date.localeCompare(a.date) || b.raised - a.raised);
+      const words = plain($('q').value).trim().split(/\s+/), market = $('market').value, sort = $('sort').value;
+      const hits = rows.filter((r) => words.every((w) => r.text.includes(w)) && (!market || (market === '-' ? !r.markets.length : r.markets.includes(market))) && (!$('region').value || r.region === $('region').value) && (!$('told').value || r.told === $('told').value) && (!$('mine').checked || saved.has(r.id)) && r.raised >= Number($('min').value));
+      hits.sort(by[sort]); if (turned) hits.reverse();
       body.replaceChildren(...hits.slice(0, limit).map((r) => r.row));
-      $('count').textContent = hits.length === rows.length ? '' : `${hits.length} of ${rows.length} raises`;
+      const sizes = hits.map((r) => r.raised).filter(Boolean).sort((a, b) => a - b), total = sizes.reduce((a, b) => a + b, 0), half = sizes.length / 2, middle = sizes.length % 2 ? sizes[Math.floor(half)] : (sizes[half - 1] + sizes[half]) / 2;
+      $('count').replaceChildren(el('b', { textContent: hits.length === rows.length ? `${rows.length} raises` : `${hits.length} of ${rows.length} raises` }), sizes.length > 1 ? `, ${cash(total)} in total, middle raise ${cash(middle)}` : '');
       const view = new URLSearchParams(boxes.filter((b, i) => b.value !== starts[i]).map((b) => [b.id, b.value])).toString();
-      history.replaceState(null, '', view ? `?${view}` : location.pathname);
+      if ($('share')) history.replaceState(null, '', view ? `?${view}` : location.pathname);
       $('clear').hidden = !view && !$('mine').checked;
-      table.parentElement.hidden = !hits.length; $('none').hidden = hits.length > 0; $('more').hidden = hits.length <= limit;
+      for (const chip of all('.chip', filters)) chip.setAttribute('aria-pressed', $(chip.dataset.set).value === chip.dataset.to);
+      for (const th of heads) if (th.dataset.by === sort) th.setAttribute('aria-sort', (sort === 'name' || sort === 'place') !== turned ? 'ascending' : 'descending'); else th.removeAttribute('aria-sort');
+      table.parentElement.hidden = !hits.length; $('none').hidden = hits.length > 0;
+      $('more').hidden = hits.length <= limit; $('more').textContent = `Show ${Math.min(step, hits.length - limit)} more`;
     };
+    for (const th of heads) { const kids = [...th.childNodes], label = el('button', { type: 'button', textContent: kids[0].textContent }); kids[0].replaceWith(label); label.addEventListener('click', () => { turned = $('sort').value === th.dataset.by && !turned; $('sort').value = th.dataset.by; show(); }); }
     filters.hidden = false;
-    filters.addEventListener('input', () => { limit = 100; show(); });
+    filters.addEventListener('input', (event) => { limit = first; if (event.target === $('sort')) turned = false; show(); });
     filters.addEventListener('submit', (event) => event.preventDefault());
-    $('clear').addEventListener('click', () => { boxes.forEach((b, i) => { b.value = starts[i]; }); $('mine').checked = false; show(); $('q').focus(); });
-    $('share').addEventListener('click', async () => { try { await navigator.clipboard.writeText(location.href); $('share').textContent = 'Link copied'; } catch { $('share').textContent = 'Copy it from the address bar'; } setTimeout(() => { $('share').textContent = 'Copy link to this view'; }, 2500); });
-    $('more').addEventListener('click', () => { limit += 100; show(); });
+    filters.addEventListener('click', (event) => { const chip = event.target.closest('.chip'); if (!chip) return; const box = $(chip.dataset.set); box.value = box.value === chip.dataset.to ? starts[boxes.indexOf(box)] : chip.dataset.to; limit = first; turned = false; show(); });
+    $('clear').addEventListener('click', () => { boxes.forEach((b, i) => { b.value = starts[i]; }); $('mine').checked = turned = false; show(); $('q').focus(); });
+    $('share')?.addEventListener('click', async () => { try { await navigator.clipboard.writeText(location.href); $('share').textContent = 'Link copied'; } catch { $('share').textContent = 'Copy it from the address bar'; } setTimeout(() => { $('share').textContent = 'Copy link to this view'; }, 2500); });
+    $('more').addEventListener('click', () => { limit += step; show(); });
     show();
   }
+
+  // Quick look: the filing in one row, without leaving the list
+  const look = (row) => {
+    const button = row.querySelector('.open'), below = row.nextElementSibling;
+    if (below?.classList.contains('look')) { below.remove(); button.setAttribute('aria-expanded', false); return; }
+    const x = JSON.parse(row.dataset.look), raised = Number(row.dataset.raised), part = x.wanted > raised ? raised / x.wanted : 1, fact = (label, value) => value && el('div', {}, el('dt', { textContent: label }), el('dd', { textContent: value }));
+    const bar = el('div', { className: 'part' }, Object.assign(el('i'), { style: `width:${Math.max(1, part * 100)}%` }));
+    const links = [el('a', { className: 'button', href: row.querySelector('th a').href, textContent: 'Full page' }), el('a', { href: x.filing, textContent: 'SEC filing' }), x.site && el('a', { href: x.site, rel: 'noopener nofollow', textContent: 'Website' })].filter(Boolean);
+    const cell = el('td', { colSpan: row.cells.length }, el('div', {}, el('p', {}, el('b', { textContent: cash(raised) }), x.wanted > raised ? ` raised of the ${cash(x.wanted)} it wants (${Math.round(part * 100)}%)` : x.wanted ? ' raised, the full amount it wanted' : ' raised so far'), ...(x.wanted ? [bar] : []), el('dl', {}, ...[fact('First money in', x.first), fact('Filed', x.filed), fact('Market or industry', x.industry)].filter(Boolean)), el('p', { className: 'links' }, ...links)));
+    row.after(el('tr', { className: 'look' }, cell)); button.setAttribute('aria-expanded', true);
+  };
+  for (const button of all('.open')) button.hidden = false;
+  document.addEventListener('click', (event) => {
+    const row = event.target.closest('.raises tbody tr:not(.look)');
+    if (!row || event.target.closest('a,.star,[data-tip]') || String(getSelection())) return;
+    if (row.dataset.look) look(row); else location.href = row.querySelector('th a').href;
+  });
+
+  // One market or five
+  const plans = document.querySelector('.pick[hidden]');
+  if (plans) { const pick = (name) => { for (const b of all('button', plans)) { b.setAttribute('aria-pressed', b.dataset.plan === name); $(`plan-${b.dataset.plan}`).hidden = b.dataset.plan !== name; } }; plans.hidden = false; plans.addEventListener('click', (event) => { const b = event.target.closest('button'); if (b) pick(b.dataset.plan); }); pick('one'); }
 
   // A box that narrows one table
   const within = $('within');
@@ -129,6 +159,34 @@
       $('answer').replaceChildren(el('p', {}, el('b', { textContent: `The middle ${round.value} round ${where} was ${money(middle)}.` }), ` Half were between ${money(low)} and ${money(high)}. ${verdict}`), bar, el('p', { className: 'note', textContent: `From ${count} rounds with a stated amount.${amount.value.trim() && mine === null ? ' Write the amount like 4M, 750K or 4,000,000.' : ''}` }));
     };
     checker.addEventListener('input', draw); checker.addEventListener('submit', (event) => event.preventDefault()); draw();
+  }
+
+  // Details of a mark: point at it, tap it, or reach its link with the keyboard
+  const note = el('div', { id: 'tip' }, el('b'), el('span')); note.setAttribute('role', 'status'); document.body.append(note);
+  let marked = null;
+  const hide = () => { marked?.classList.remove('on'); marked = null; note.classList.remove('on'); };
+  const tell = (mark) => {
+    if (mark === marked) return;
+    hide(); if (!mark) return;
+    marked = mark; mark.classList.add('on');
+    note.firstChild.textContent = mark.dataset.tip; note.lastChild.textContent = mark.dataset.more;
+    const m = mark.getBoundingClientRect(), n = note.getBoundingClientRect(), y = m.top - n.height - 10 < 8 ? m.bottom + 10 : m.top - n.height - 10;
+    note.style.transform = `translate(${Math.round(Math.min(innerWidth - n.width - 8, Math.max(8, m.left + m.width / 2 - n.width / 2)))}px,${Math.round(y)}px)`;
+    note.classList.add('on');
+  };
+  document.addEventListener('pointerover', (event) => { if (event.pointerType === 'mouse') tell(event.target.closest('[data-tip]')); });
+  document.addEventListener('click', (event) => { const mark = event.target.closest('[data-tip]'); if (!event.target.closest('a')) tell(mark); });
+  document.addEventListener('focusin', (event) => { const mark = event.target.matches(':focus-visible') && event.target.closest('[data-tip]'); if (mark) setTimeout(() => { if (document.activeElement === event.target) tell(mark); }, 80); }); // after the page has scrolled to it
+  document.addEventListener('focusout', hide); document.addEventListener('keydown', (event) => { if (event.key === 'Escape') hide(); });
+  addEventListener('scroll', hide, { passive: true });
+
+  // Charts draw themselves once, when they come into view
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+    const count = (node) => { const text = node.textContent, goal = Number(text.replace(/,/g, '')); if (!goal) return; const from = performance.now(), step = (now) => { const t = Math.min(1, (now - from) / 700); node.textContent = t < 1 ? Math.round(goal * (1 - (1 - t) ** 3)).toLocaleString('en-US') : text; if (t < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); };
+    const watch = new IntersectionObserver((seen) => { for (const { target, isIntersecting } of seen) if (isIntersecting) { watch.unobserve(target); target.classList.remove('wait'); if (target.matches('dd')) count(target); else { target.classList.add('run'); setTimeout(() => target.classList.remove('run'), 1800); } } }, { threshold: 0.15 });
+    const charts = new Set([...all('.bars,.ranges,.columns,.path').map((x) => x.parentElement), ...all('.raises:not(.told) tbody tr').slice(0, 40)]);
+    for (const chart of charts) { chart.classList.add('wait'); watch.observe(chart); }
+    for (const number of all('.strip dd')) watch.observe(number);
   }
 
   // Copy buttons

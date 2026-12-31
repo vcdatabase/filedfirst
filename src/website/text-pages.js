@@ -7,26 +7,34 @@ const why = (r) => [r.firstSale && `First money came in on ${day(r.firstSale).re
 export function pricing(ctx, d, records) {
   const c = ctx.config, best = records.filter((r) => !r.announcement && r.about).sort((a, b) => b.raised - a.raised).slice(0, 3), button = (url, market) => (url ? `<a class="button" href="${esc(ctx.tag(url, 'pricing'))}">Subscribe</a>` : `<a class="button" href="${esc(ctx.sample(market))}">Ask for a free list</a>`);
   const items = [
-    ['What is in the free list?', 'The raises we found in the last week in the market you choose, in the same form as the paid list. It takes me a day or two to send.'],
+    ['What is in the free list?', 'One weekly list for the market you choose, in the same form as the subscription. I make it for you and send it by email.'],
+    ['How many raises will I get?', 'It depends on the market. AI has many each week, and a small market may have one or two. Many filings don\'t say the market, so we work it out from the company\'s website when we can. The free list shows you what to expect.'],
     ['How do I pay?', 'After you have seen a free list, I send you a payment link. You pay by card each month through Gumroad, and you can cancel there at any time.'],
-    ['How new are the raises?', 'New filings are read every night, and announcements every day. A filing can appear up to 15 days after the first money came in, and some companies file later.'],
+    ['How new are the raises?', 'New filings and announcements are read every night. A filing can appear up to 15 days after the first money came in, and some companies file later.'],
     ['Do you give founders\' email addresses?', 'No. You get the company, its website, what it does and the reason to write now. We don\'t collect people\'s contact details.'],
     ['Which countries do you cover?', 'SEC filings cover companies that raise money under US rules, including foreign companies with US investors. For other countries we use announcements.'],
-    ['What if my market has a quiet week?', 'Then the list is short, and it says so. You will see how many raises to expect from the free list, before you pay.'],
   ];
   return {
-    title: `Pricing | ${c.name}`, description: `The website is free. A weekly list of new raises in your market, with the reason to write now and the proof, is ${c.weeklyPrice}. The first list is free.`,
+    title: `Pricing: full list or weekly subscription | ${c.name}`, description: `The website is free. Buy ${num(d.all.count)} funding records from 2026 once for ${c.datasetPrice}, or get the new raises in your market every Monday for ${c.weeklyPrice}. The first weekly list is free.`,
     data: [trail(ctx, [['Home', ''], ['Pricing', 'pricing']]), faqData(items)],
     body: `${crumbs(ctx, [['Home', ''], ['Pricing']])}
-<h1>Know who has new money in your market</h1>
-<p class="lead">The website is free. Pay when you want the work done for you: one checked list for your market, every Monday.</p>
-<div class="plans">
-<section><h2>Website</h2><p class="price">Free</p><ul><li>New raises every day, with their filings</li><li>Round sizes, markets, places and investors</li><li>A summary by email</li></ul><p><a class="button quiet" href="${ctx.to('raises')}">See new raises</a></p></section>
-<section class="main"><h2>One market</h2><p class="price">${esc(c.weeklyPrice)}</p><ul><li>Every new raise in one market, in the places and rounds you pick</li><li>Why to write now: how new the money is, open jobs, earlier rounds</li><li>Raises that aren't in the news, marked</li><li>A link to the proof for each one, and a spreadsheet</li></ul><p>${button(c.weeklyUrl, '')}</p></section>
-<section><h2>Team</h2><p class="price">${esc(c.teamPrice)}</p><ul><li>Up to five markets</li><li>For everyone in your company</li><li>A monthly report on round sizes and active investors in your markets</li></ul><p>${button(c.teamUrl, 'up to five')}</p></section>
+<h1>Buy the full list once, or get new raises every week</h1>
+<p class="lead">Looking through this website is free. Pay only if you want the data in a file, or the new raises in your market sent to you.</p>
+<div class="models">
+<section class="model" aria-labelledby="once"><h2 id="once">Full list</h2><p>For research, or one big round of outreach.</p>
+<div class="plan"><h3>Startups that raised in 2026</h3><p class="price">${esc(c.datasetPrice)} <small>one payment</small></p>
+<ul class="yes"><li>${num(d.all.count)} funding records, announced ${day(d.from)} to ${day(d.to)}</li><li>Company, round, investors, market and headquarters</li><li>CSV and Excel files</li></ul>
+<ul class="no"><li>New SEC filings from this website</li><li>A new list every week</li></ul>
+<p><a class="button" href="${esc(ctx.tag(c.datasetUrl, 'pricing'))}">Get the full list</a></p></div></section>
+<section class="model" aria-labelledby="weekly-plan"><h2 id="weekly-plan">Subscription</h2><p>For people who write to startups every week.</p>
+<div class="plan main"><div class="pick" role="group" aria-label="How many markets?" hidden><button type="button" data-plan="one" aria-pressed="true">One market</button><button type="button" data-plan="five" aria-pressed="false">Up to five</button></div>
+<div id="plan-one"><h3>One market, every Monday</h3><p class="price">${esc(c.weeklyPrice)}</p><p>${button(c.weeklyUrl, '')}</p></div>
+<div id="plan-five"><h3>Up to five markets, every Monday</h3><p class="price">${esc(c.teamPrice)}</p><p>${button(c.teamUrl, 'up to five')}</p></div>
+<ul class="yes"><li>The filings and announcements we found in your market in the last week, by email and as a spreadsheet</li><li>What each company does, its place, the amount and the dates</li><li>Website, open jobs and earlier SEC filings, when we find them</li><li>A link to the filing or the announcement</li></ul>
+<ul class="no"><li>Names, email addresses or phone numbers of people</li><li>A fixed number of raises: some weeks are short</li></ul></div></section>
 </div>
-<p>Only want the data once? <a href="${esc(ctx.tag(c.datasetUrl, 'pricing'))}">The 2026 file</a> has ${num(d.all.count)} funding records with rounds, investors, markets and headquarters in CSV and Excel, for ${esc(c.datasetPrice)}.</p>
-${best.length ? `<section aria-labelledby="sample"><h2 id="sample">What a list looks like</h2><p>Three real raises from our newest filings:</p><div class="sheet"><table><thead><tr><th scope="col">Company</th><th scope="col" class="n">Raised</th><th scope="col">Why now</th><th scope="col">Proof</th></tr></thead><tbody>${best.map((r) => `<tr><th scope="row"><a href="${ctx.to(`raises/${r.slug}`)}">${esc(brand(r.name))}</a><span>${esc(r.about)}</span></th><td class="n"><b>${usd(r.raised)}</b></td><td>${why(r)}</td><td><a href="${esc(r.url)}">Filing</a></td></tr>`).join('')}</tbody></table></div></section>` : ''}
+<section aria-labelledby="which"><h2 id="which">Which one do you need?</h2><div class="sheet"><table class="versus"><thead><tr><th scope="col"></th><th scope="col">Website</th><th scope="col">Full list</th><th scope="col">Subscription</th></tr></thead><tbody>${[['Price', 'Free', `${c.datasetPrice} once`, `${c.weeklyPrice} or ${c.teamPrice}`], ['What it covers', 'The last 30 days, all markets', `${d.to.slice(0, 4)} up to ${day(d.to)}`, 'The last 7 days, your markets'], ['SEC filings', 'Yes', 'No', 'Yes'], ['Announced raises', 'About a month', 'Yes', 'The last 7 days'], ['Spreadsheet', 'No', 'Yes', 'Yes'], ['How you get it', 'On this website', 'Download', 'Email']].map(([label, ...cells]) => `<tr><th scope="row">${label}</th>${cells.map((x) => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>
+${best.length ? `<section aria-labelledby="sample"><h2 id="sample">What a list looks like</h2><p>Three real raises from our newest filings:</p><div class="sheet"><table class="cardsy"><thead><tr><th scope="col">Company</th><th scope="col" class="n">Raised</th><th scope="col">Why now</th><th scope="col">Proof</th></tr></thead><tbody>${best.map((r) => `<tr><th scope="row"><a href="${ctx.to(`raises/${r.slug}`)}">${esc(brand(r.name))}</a><span>${esc(r.about)}</span></th><td class="n" data-l="Raised"><b>${usd(r.raised)}</b></td><td data-l="Why now">${why(r)}</td><td data-l="Proof"><a href="${esc(r.url)}">Filing</a></td></tr>`).join('')}</tbody></table></div></section>` : ''}
 <section aria-labelledby="who"><h2 id="who">Who uses a list like this</h2><ul class="plain"><li><b>Sales teams</b> that sell to startups: software, payroll, insurance, offices.</li><li><b>Recruiters and agencies</b>, because new money often means new jobs.</li><li><b>Investors and scouts</b> who want to see rounds before they are announced.</li><li><b>Founders</b> who are raising, and want to know who backs companies like theirs.</li></ul></section>
 ${faq(items)}
 <p>Questions? Write to <a href="mailto:${esc(c.email)}">${esc(c.email)}</a>. ${esc(c.owner)} answers.</p>`,
