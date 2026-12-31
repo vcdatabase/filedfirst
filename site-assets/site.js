@@ -89,12 +89,14 @@
       const view = new URLSearchParams(boxes.filter((b, i) => b.value !== starts[i]).map((b) => [b.id, b.value])).toString();
       if ($('share')) history.replaceState(null, '', view ? `?${view}` : location.pathname);
       $('clear').hidden = !view && !$('mine').checked;
+      const extra = ['region', 'min', 'told'].filter((id) => $(id).value !== starts[boxes.indexOf($(id))]).length + ($('mine').checked ? 1 : 0); $('more-ways').textContent = extra ? `More filters (${extra})` : 'More filters';
       for (const chip of all('.chip', filters)) chip.setAttribute('aria-pressed', $(chip.dataset.set).value === chip.dataset.to);
       for (const th of heads) if (th.dataset.by === sort) th.setAttribute('aria-sort', (sort === 'name' || sort === 'place') !== turned ? 'ascending' : 'descending'); else th.removeAttribute('aria-sort');
       table.parentElement.hidden = !hits.length; $('none').hidden = hits.length > 0;
       $('more').hidden = hits.length <= limit; $('more').textContent = `Show ${Math.min(step, hits.length - limit)} more`;
     };
     for (const th of heads) { const kids = [...th.childNodes], label = el('button', { type: 'button', textContent: kids[0].textContent }); kids[0].replaceWith(label); label.addEventListener('click', () => { turned = $('sort').value === th.dataset.by && !turned; $('sort').value = th.dataset.by; show(); }); }
+    $('more-ways').addEventListener('click', () => { const open = $('ways').hidden; $('ways').hidden = !open; $('more-ways').setAttribute('aria-expanded', open); });
     filters.hidden = false;
     filters.addEventListener('input', (event) => { limit = first; if (event.target === $('sort')) turned = false; show(); });
     filters.addEventListener('submit', (event) => event.preventDefault());
@@ -105,10 +107,16 @@
     show();
   }
 
-  // Quick look: the filing in one row, without leaving the list
+  // Quick look: the filing, or the investor's newest deals, in one row
+  const quick = (row, button) => {
+    const x = JSON.parse(row.dataset.quick), own = row.querySelector('th a');
+    const cell = el('td', { colSpan: row.cells.length }, el('div', {}, el('p', { textContent: x.about }), el('dl', {}, ...[['Invests at', x.stages.length > 2 ? `${x.stages[0]} to ${x.stages.at(-1)}` : x.stages.join(', ')], ['Offices', x.offices]].filter(([, v]) => v).map(([label, value]) => el('div', {}, el('dt', { textContent: label }), el('dd', { textContent: value })))), el('p', {}, 'Newest deals: ', ...x.deals.flatMap(([name, amount, url], i) => [i ? ', ' : '', el('a', { href: url, textContent: name }), amount && ` (${amount})`])), el('p', { className: 'links' }, el('a', { className: 'button', href: own.href, textContent: 'Full page' }))));
+    row.after(el('tr', { className: 'look' }, cell)); button.setAttribute('aria-expanded', true);
+  };
   const look = (row) => {
     const button = row.querySelector('.open'), below = row.nextElementSibling;
     if (below?.classList.contains('look')) { below.remove(); button.setAttribute('aria-expanded', false); return; }
+    if (row.dataset.quick) { quick(row, button); return; }
     const x = JSON.parse(row.dataset.look), raised = Number(row.dataset.raised), part = x.wanted > raised ? raised / x.wanted : 1, fact = (label, value) => value && el('div', {}, el('dt', { textContent: label }), el('dd', { textContent: value }));
     const bar = el('div', { className: 'part' }, Object.assign(el('i'), { style: `width:${Math.max(1, part * 100)}%` }));
     const links = [el('a', { className: 'button', href: row.querySelector('th a').href, textContent: 'Full page' }), el('a', { href: x.filing, textContent: 'SEC filing' }), x.site && el('a', { href: x.site, rel: 'noopener nofollow', textContent: 'Website' })].filter(Boolean);
@@ -119,12 +127,28 @@
   document.addEventListener('click', (event) => {
     const row = event.target.closest('.raises tbody tr:not(.look)');
     if (!row || event.target.closest('a,.star,[data-tip]') || String(getSelection())) return;
-    if (row.dataset.look) look(row); else location.href = row.querySelector('th a').href;
+    if (row.dataset.look || row.dataset.quick) look(row); else if (row.querySelector('th a')) location.href = row.querySelector('th a').href;
   });
 
-  // One market or five
-  const plans = document.querySelector('.pick[hidden]');
-  if (plans) { const pick = (name) => { for (const b of all('button', plans)) { b.setAttribute('aria-pressed', b.dataset.plan === name); $(`plan-${b.dataset.plan}`).hidden = b.dataset.plan !== name; } }; plans.hidden = false; plans.addEventListener('click', (event) => { const b = event.target.closest('button'); if (b) pick(b.dataset.plan); }); pick('one'); }
+  // The list of investors
+  const firms = $('firms'), ask = $('firm-filters');
+  if (firms && ask) {
+    const body = firms.tBodies[0], rows = [...body.rows].map((row) => ({ row, text: plain(row.textContent), name: row.cells[0].firstChild.textContent, markets: row.dataset.markets.split('|'), turn: row.dataset.turn, last: row.dataset.last, count: +row.dataset.count, last90: +row.dataset.last90, pace: +row.dataset.pace })), heads = all('th[data-by]', firms);
+    let limit = 25, by = 'count', turned = false;
+    const show = () => {
+      const words = plain($('firm-q').value).trim().split(/\s+/), market = $('firm-market').value, turn = $('firm-turn').value;
+      const hits = rows.filter((r) => words.every((w) => r.text.includes(w)) && (!market || r.markets.includes(market)) && (!turn || r.turn === turn)).sort((a, b) => (by === 'name' ? a.name.localeCompare(b.name) : by === 'last' ? b.last.localeCompare(a.last) : b[by] - a[by]) || b.count - a.count);
+      if (turned) hits.reverse();
+      body.replaceChildren(...hits.slice(0, limit).map((r) => r.row));
+      $('firm-count').replaceChildren(el('b', { textContent: hits.length === rows.length ? `${rows.length} investors` : `${hits.length} of ${rows.length} investors` }));
+      firms.parentElement.hidden = !hits.length; $('firm-none').hidden = hits.length > 0; $('firm-more').hidden = hits.length <= limit; $('firm-more').textContent = `Show ${Math.min(25, hits.length - limit)} more`;
+      for (const th of heads) if (th.dataset.by === by) th.setAttribute('aria-sort', (by === 'name') !== turned ? 'ascending' : 'descending'); else th.removeAttribute('aria-sort');
+    };
+    for (const th of heads) { const label = el('button', { type: 'button', textContent: th.textContent }); th.replaceChildren(label); label.addEventListener('click', () => { turned = by === th.dataset.by && !turned; by = th.dataset.by; show(); }); }
+    ask.hidden = false; ask.addEventListener('input', () => { limit = 25; show(); }); ask.addEventListener('submit', (event) => event.preventDefault());
+    $('firm-more').addEventListener('click', () => { limit += 25; show(); });
+    show();
+  }
 
   // A box that narrows one table
   const within = $('within');

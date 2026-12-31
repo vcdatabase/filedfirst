@@ -1,6 +1,6 @@
 // Pages made from store/insights.json: markets, places, rounds, investors, the yearly report and the round size checker.
 // That file holds counts and medians, worked out from the owner's list of raises by src/insights.js.
-import { announcedTable, bars, biggestTable, columns, crumbs, day, esc, facts, faq, faqData, investorsTable, list, monthName, num, offer, pct, plural, ranges, roundsTable, signup, usd } from './parts.js';
+import { announcedCards, bars, biggestTable, columns, crumbs, day, esc, facts, faq, faqData, firmsTable, investorCards, investorsTable, list, marketCards, monthName, num, offer, pct, plural, ranges, roundsTable, signup, usd } from './parts.js';
 import { finder, inline, marketName, placeName, slugOf } from './words.js';
 
 const year = (d) => d.to.slice(0, 4);
@@ -56,7 +56,7 @@ export function marketPage(ctx, d, m, told) {
 <h1>${esc(name)} startup funding in ${Y}</h1>
 <p class="lead">${plural(m.count, 'raise')} by ${esc(startups)}, how big they were, and who invested.</p>
 ${numbers(ctx, d, m, find, { name, subject: low })}
-${fresh.length > 2 ? `<section aria-labelledby="fresh"><h2 id="fresh">Newest ${esc(low)} raises</h2>${announcedTable(ctx, fresh)}<p><a href="${ctx.to('announced')}?q=${encodeURIComponent(m.name)}">See all from the last weeks</a></p></section>` : ''}
+${fresh.length > 2 ? `<section aria-labelledby="fresh"><h2 id="fresh">Newest ${esc(low)} raises</h2>${announcedCards(ctx, fresh)}<p class="after"><a href="${ctx.to('announced')}?market=${encodeURIComponent(name)}">See all from the last weeks</a></p></section>` : ''}
 ${faq(items)}
 ${source(ctx, d, m)}
 ${offer(ctx, name)}`,
@@ -156,9 +156,10 @@ export function investorsPage(ctx, d) {
     data: [trail(ctx, [['Home', ''], ['Investors', 'investors']]), dataset(ctx, d, `Most active startup investors ${Y}`, `${d.investors.length} investors ranked by the number of startup raises they took part in.`)],
     body: `${crumbs(ctx, [['Home', ''], ['Investors']])}
 <h1>The most active startup investors of ${Y}</h1>
-<p class="lead">Ranked by how many raises named them, ${period(d)}. The 90-day column shows who is investing now.</p>
-<label class="narrow" for="within">Find an investor or a market</label><input id="within" type="search" autocomplete="off" data-table="investors-table"><p id="within-count" class="note" role="status"></p>
-<div id="investors-table">${investorsTable(ctx, d.investors, { detail: true })}</div>
+<p class="lead">Ranked by how many raises named them, ${period(d)}. Pace compares the last 90 days with the 90 days before.</p>
+<form id="firm-filters" class="filters" hidden><div class="bar"><div class="grow"><label class="sr" for="firm-q">Investor or market</label><input id="firm-q" type="search" placeholder="Investor or market" autocomplete="off"></div><div><label class="sr" for="firm-market">Market</label><select id="firm-market"><option value="">All markets</option>${[...d.investors.flatMap((i) => i.markets).reduce((n, m) => n.set(m, (n.get(m) ?? 0) + 1), new Map())].sort((x, y) => x[0].localeCompare(y[0])).map(([m, n]) => `<option value="${esc(m)}">${esc(m)} (${n})</option>`).join('')}</select></div><div><label class="sr" for="firm-turn">Pace</label><select id="firm-turn"><option value="">Any pace</option><option value="up">Investing more than before</option><option value="same">Same as before</option><option value="down">Investing less than before</option></select></div></div><div class="tools"><p id="firm-count" class="note" role="status"></p></div></form>
+${firmsTable(ctx, d.investors)}
+<p id="firm-none" hidden>No investor matches. Choose another market or try a shorter word.</p><p class="after"><button type="button" class="quiet" id="firm-more" hidden>Show more</button></p>
 <p>Need more than ${d.investors.length}? <a href="${esc(ctx.tag('https://vclistnetwork.com/investors/', 'investors'))}">VCListNetwork has investor lists by market, country and stage</a>.</p>
 ${source(ctx, d, d.all)}
 ${signup(ctx)}`,
@@ -167,6 +168,7 @@ ${signup(ctx)}`,
 
 export function investorPage(ctx, d, i, f, slug) {
   const Y = year(d), rank = d.investors.indexOf(i) + 1, find = finder(d), where = list([...new Set(f.offices.map((o) => o.replace(/ \([^)]+\)/, '')))]), profile = ctx.tag(i.url, 'investor'), markets = i.markets.map((name) => [name, d.markets.find((m) => marketName(m.name) === name)]).filter(([, m]) => m);
+  const alike = d.investors.filter((x) => x !== i && !f.with.some((w) => w.name === x.name)).map((x) => ({ x, same: x.markets.filter((m) => i.markets.includes(m)).length })).filter((p) => p.same).sort((p, q) => q.same - p.same || Math.abs(p.x.count - i.count) - Math.abs(q.x.count - i.count)).slice(0, 3).map((p) => p.x);
   const pace = i.last90 > i.previous90 * 1.25 ? 'Faster than' : i.last90 < i.previous90 * 0.75 ? 'Slower than' : 'About as fast as';
   const description = `${i.name} took part in ${plural(i.count, 'startup raise')} in ${Y}, ${num(i.last90)} of them in the last 90 days. See the newest deals, who it invests with and what it looks for.`;
   return {
@@ -178,8 +180,9 @@ ${f.about ? `<p class="lead">${esc(f.about)}</p>` : ''}
 <div class="file">${facts([[`Raises in ${Y}`, num(i.count), `Number ${rank} of ${d.investors.length} on our list`], ['Last 90 days', num(i.last90), `${pace} the 90 days before (${num(i.previous90)})`], ['Newest raise', day(i.last)], f.stages.length && ['Invests at', f.stages.length > 2 ? `${f.stages[0]} to ${f.stages.at(-1)}` : f.stages.join(' and ')], where && ['Offices', where], f.founded && ['Founded', String(f.founded)]])}
 <p><a class="button" href="${esc(profile)}">Full profile on VCListNetwork</a>${f.website ? ` <a href="${esc(f.website)}" rel="noopener nofollow">${esc(f.website.replace(/^https?:\/\/(www\.)?|\/$/g, ''))}</a>` : ''}</p></div>
 ${f.rounds.length ? `<section aria-labelledby="deals"><h2 id="deals">Newest deals</h2><div class="sheet"><table><thead><tr><th scope="col">Startup</th><th scope="col">Round</th><th scope="col" class="n">Raised</th><th scope="col" class="wide">Announced</th></tr></thead><tbody>${f.rounds.map((r) => `<tr><th scope="row"><a href="${esc(ctx.tag(r.url, 'investor_deal'))}">${esc(r.startup)}</a><small>${day(r.date)}</small></th><td>${esc(!r.round || r.round === 'Undisclosed' ? 'Not stated' : r.round)}</td><td class="n"><b>${esc(r.amount || 'Not stated')}</b></td><td class="wide">${day(r.date)}</td></tr>`).join('')}</tbody></table></div><p class="note">The amount is the whole round, not this investor's part.</p></section>` : ''}
-<div class="two">${f.with.length ? `<section aria-labelledby="with"><h2 id="with">Often invests with</h2>${bars(ctx, f.with.map((w) => { const own = ctx.investor(`https://vclistnetwork.com/firms/${w.slug}/`); return { name: w.name, count: w.rounds, ...(own ? { path: own } : { url: ctx.tag(`https://vclistnetwork.com/firms/${w.slug}/`, 'investor') }) }; }), { unit: 'shared round' })}</section>` : ''}
-${markets.length ? `<section aria-labelledby="mk"><h2 id="mk">Mostly invests in</h2>${bars(ctx, markets.map(([name, m]) => ({ name, count: m.count, path: find.market(m.name), note: `All ${inline(name)} raises in ${Y}, with sizes and other investors` })))}</section>` : ''}</div>
+${f.with.length ? `<section aria-labelledby="with"><h2 id="with">Often invests with</h2>${investorCards(ctx, f.with.slice(0, 6).map((w) => ({ name: w.name, rounds: w.rounds, url: `https://vclistnetwork.com/firms/${w.slug}/` })), (w) => `${plural(w.rounds, 'shared round')} in ${Y}`)}</section>` : ''}
+${alike.length > 1 ? `<section aria-labelledby="alike"><h2 id="alike">Investors with the same markets</h2>${investorCards(ctx, alike, (x) => `${plural(x.count, 'raise')}, mostly ${esc(list(x.markets.map(inline)))}`)}</section>` : ''}
+${markets.length ? `<section aria-labelledby="mk"><h2 id="mk">Mostly invests in</h2>${marketCards(ctx, markets.map(([, m]) => ({ ...m, path: find.market(m.name) })))}</section>` : ''}
 <section class="offer"><h2>Raising a round?</h2><p>Choose your market, round and country, and see up to ten investors who backed startups like yours this year.</p><p><a class="button" href="${esc(ctx.tag('https://vclistnetwork.com/find-my-investors/', 'investor'))}">Find my investors</a></p></section>
 <p class="note">Counted from announcements that name ${esc(i.name)}, ${period(d)}. Real numbers can be higher, because not every deal is announced. <a href="${ctx.to('about#numbers')}">How we count</a></p>`,
   };

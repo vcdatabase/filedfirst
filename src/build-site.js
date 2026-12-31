@@ -57,9 +57,9 @@ export function build({ root = ROOT, today = new Date().toISOString().slice(0, 1
   cpSync(join(ROOT, 'site-assets'), out, { recursive: true });
   const config = { ...JSON.parse(readFileSync(join(ROOT, 'site.config.json'), 'utf8')), version: createHash('sha256').update(readFileSync(join(out, 'style.css'))).update(readFileSync(join(out, 'site.js'))).digest('hex').slice(0, 8) };
   config.today = today;
-  const firmOf = (url) => /vclistnetwork\.com\/firms\/([^/]+)\//.exec(url ?? '')?.[1] ?? '', profiled = new Map(d.investors.filter((i) => told.investors[firmOf(i.url)]).map((i) => [firmOf(i.url), `investors/${slugOf(i.name)}`])), investor = (url) => profiled.get(firmOf(url)) ?? '';
+  const firmOf = (url) => /vclistnetwork\.com\/firms\/([^/]+)\//.exec(url ?? '')?.[1] ?? '', profiled = new Map(d.investors.filter((i) => told.investors[firmOf(i.url)]).map((i) => [firmOf(i.url), `investors/${slugOf(i.name)}`])), investor = (url) => profiled.get(firmOf(url)) ?? '', firm = (url) => told.investors[firmOf(url)];
   const pages = [], save = (file, text) => { mkdirSync(join(out, file, '..'), { recursive: true }); writeFileSync(join(out, file), text); };
-  const write = (path, make, changed = config.published) => { const ctx = { ...context(config, path, { preview }), investor }, page = make(ctx); save(join(path, 'index.html'), layout(ctx, page)); if (page.index !== false) pages.push({ path, changed, title: page.title, description: page.description }); };
+  const write = (path, make, changed = config.published) => { const ctx = { ...context(config, path, { preview }), investor, firm, year: d.to.slice(0, 4) }, page = make(ctx); save(join(path, 'index.html'), layout(ctx, page)); if (page.index !== false) pages.push({ path, changed, title: page.title, description: page.description }); };
 
   const start = new Date(Date.parse(coverage.to) - (SHOWN - 1) * 864e5).toISOString().slice(0, 10), recent = records.filter((r) => r.date >= start), newest = records[0].date;
   const months = [...new Set(records.map((r) => r.date.slice(0, 7)))].filter((m) => m < newest.slice(0, 7)).sort().reverse();

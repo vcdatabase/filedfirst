@@ -1,4 +1,4 @@
-import { marketName } from './words.js';
+import { inline, marketName } from './words.js';
 // The pieces every page is made of. All text goes through esc(), because names come from filings and announcements.
 const MONTHS = 'January February March April May June July August September October November December'.split(' ');
 export const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -41,12 +41,12 @@ export function track(ctx, r) {
   const silent = tip(since ? `${plural(since, 'day')} without an announcement` : 'Filed today', `Counted from the filing to ${day(to)}.`);
   return `<span class="track" aria-hidden="true">${first ? `<i${between} style="left:${at(first)}%;right:${(100 - filed).toFixed(1)}%"></i>${early ? `<b class="in before"${began} style="left:0"></b>` : `<b class="in"${began} style="left:${at(first)}%"></b>`}` : ''}${r.announcement ? '' : `<u${silent} style="left:${filed}%"></u>`}<b${showed} style="left:${filed}%"></b></span><span class="when">${first ? `Money in ${short(first)}, filed` : 'Filed'} ${short(r.date)}</span>`;
 }
-export const trackKey = '<p class="key note"><span><b class="in"></b> First money in</span><span><b></b> Filed with the SEC</span><span><u></u> No announcement found since</span><span class="hint">Point at a dot or a line to see the details</span></p>';
+export const trackKey = '<p class="key note"><span><b class="in"></b> First money in</span><span><b></b> Filed with the SEC</span><span><u></u> No announcement found since</span><span class="hint">Point at a dot or a line for details</span></p>';
 const opener = (name) => `<button type="button" class="open" aria-expanded="false" aria-label="Quick look at ${esc(name)}" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`;
 const star = (id, name) => `<button type="button" class="star" data-star="${esc(id)}" aria-label="Save ${esc(name)}" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button>`;
 
 export function raisesTable(ctx, raises, { id = '', limit = 0 } = {}) {
-  return `<div class="sheet"><table class="raises"${id && ` id="${id}"`}${limit ? ` data-limit="${limit}"` : ''}><thead><tr><th scope="col" data-by="name">Company</th><th scope="col" class="n" data-by="raised">Raised</th><th scope="col" class="wide" data-by="place">Place</th><th scope="col" class="wide" data-by="date">The last six weeks<small class="axis"><span>${short(new Date(Date.parse(ctx.config.today) - WEEKS * 7 * 864e5).toISOString().slice(0, 10))}</span><span>${short(ctx.config.today)}</span></small></th><th scope="col">Announced?</th></tr></thead><tbody>
+  return `<div class="sheet"><table class="raises"${id && ` id="${id}"`}${limit ? ` data-limit="${limit}"` : ''}><thead><tr><th scope="col" data-by="name">Company</th><th scope="col" class="n" data-by="raised">Raised</th><th scope="col" class="wide" data-by="place">Place</th><th scope="col" class="wide" data-by="date">Last six weeks</th><th scope="col">Announced?</th></tr></thead><tbody>
 ${raises.map((r) => `<tr data-id="${esc(r.id)}" data-raised="${r.raised}" data-date="${r.date}" data-told="${r.announcement ? 1 : 0}" data-region="${esc(usState(r.region))}" data-place="${esc(shortPlace(r))}" data-markets="${esc((r.shown ?? []).join('|'))}" data-look="${esc(JSON.stringify({ filing: r.url, site: r.website || '', wanted: Number(r.offered) || 0, first: day(r.firstSale), filed: day(r.date), industry: (r.shown ?? []).join(', ') || industry(r.industry) }))}" data-words="${esc(r.words)}"><th scope="row"><a href="${ctx.to(`raises/${r.slug}`)}">${esc(brand(r.name))}</a><span>${esc(r.about || industry(r.industry))}</span><small>${esc(shortPlace(r))}, filed ${short(r.date)}</small></th><td class="n"><b>${usd(r.raised)}</b></td><td class="wide">${esc(shortPlace(r))}</td><td class="wide">${track(ctx, r)}</td><td>${stamp(r)}${id ? star(r.id, brand(r.name)) : ''}${opener(brand(r.name))}</td></tr>`).join('\n')}
 </tbody></table></div>`;
 }
@@ -96,3 +96,34 @@ export const signup = (ctx) => (ctx.config.kitFormId ? `<section class="signup" 
 
 /** One offer at the end of a page, about the market the reader is looking at. */
 export const offer = (ctx, market = '') => `<section class="offer" aria-labelledby="offer"><h2 id="offer">${market ? `${esc(market)} raises, every Monday` : 'Your market, every Monday'}</h2><p>The new ${market ? `${esc(market)} ` : ''}filings and announcements we find each week, with a link to the proof. ${esc(ctx.config.weeklyPrice)} for one market. Try it first: the next list is free.</p><p><a class="button" href="${ctx.to('pricing')}">See plans</a> <a href="${esc(ctx.sample(market))}">Ask for a free list</a></p></section>`;
+
+// ---------- Cards: a few things worth opening next, each with the reason it is shown ----------
+const cards = (items) => `<ul class="grid">${items.join('')}</ul>`;
+const initials = (name) => name.replace(/[^\p{L}\p{N} ]/gu, '').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+
+/** Investors. why(i) says in a few words why each one is here. */
+export const investorCards = (ctx, investors, why) => cards(investors.map((i) => {
+  const own = ctx.investor?.(i.url), firm = ctx.firm?.(i.url), name = own ? `<a href="${ctx.to(own)}">${esc(i.name)}</a>` : i.url ? `<a class="out" href="${esc(ctx.tag(i.url, 'investor'))}">${esc(i.name)}</a>` : esc(i.name), stages = firm?.stages ?? [];
+  return `<li><p class="who"><span class="mark" aria-hidden="true">${esc(initials(i.name))}</span><b>${name}</b></p><p class="big">${why(i)}</p>${firm?.about ? `<p class="clip">${esc(firm.about)}</p>` : ''}<p class="foot">${[stages.length && (stages.length > 2 ? `${stages[0]} to ${stages.at(-1)}` : stages.join(', ')), i.last && `Latest ${short(i.last)}`].filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join('')}</p></li>`;
+}));
+
+export const raiseCards = (ctx, items) => cards(items.map(({ r, why }) => `<li><p class="who"><b><a href="${ctx.to(`raises/${r.slug}`)}">${esc(brand(r.name))}</a></b><strong>${usd(r.raised)}</strong></p><p class="clip">${esc(r.about || industry(r.industry))}</p><p class="why">${esc(why)}</p><p class="foot">${stamp(r)}<span>Filed ${short(r.date)}</span></p></li>`));
+
+export const announcedCards = (ctx, items) => cards(items.map((r) => `<li><p class="who"><b><a class="out" href="${esc(ctx.tag(r.url, 'announced'))}">${esc(r.name)}</a></b><strong>${esc(r.amount || 'Not stated')}</strong></p><p class="clip">${esc(r.about)}</p>${r.investors.length ? `<p class="why">Backed by ${esc(list([...r.investors.slice(0, 2), ...(r.investors.length + r.more > 2 ? ['others'] : [])]))}</p>` : ''}<p class="foot">${[r.round, r.place.replace(/, United States$/, ''), short(r.date)].filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join('')}</p></li>`));
+
+export const marketCards = (ctx, items) => cards(items.map((m) => { const at = (name) => m.rounds.find((r) => r.name === name)?.median; return `<li><p class="who"><b><a href="${ctx.to(m.path)}">${esc(marketName(m.name))}</a></b><strong>${num(m.count)}</strong></p><p class="clip">${plural(m.count, `${inline(marketName(m.name))} raise`)} in ${ctx.year}. The middle one was ${usd(m.median)}.</p><p class="foot">${[['Seed', at('Seed')], ['Series A', at('Series A')]].filter(([, v]) => v).map(([n, v]) => `<span>${n} ${usd(v)}</span>`).join('')}</p></li>`; }));
+
+/** Where one amount stands among others: the bar holds the middle half. */
+export function place(value, { low, median, high }, label) {
+  const from = Math.log(Math.min(low, value) / 1.7), to = Math.log(Math.max(high, value) * 1.7), at = (v) => `${(((Math.log(v) - from) / (to - from)) * 100).toFixed(1)}%`;
+  return `<div class="scale" role="img" aria-label="${esc(`${label}: ${usd(value)}. Half of the others are between ${usd(low)} and ${usd(high)}, with ${usd(median)} in the middle.`)}"><i style="left:0;right:0"></i><i class="half" style="left:${at(low)};right:calc(100% - ${at(high)})"></i><b style="left:${at(low)}">${usd(low)}</b><b style="left:${at(median)}">${usd(median)}</b><b style="left:${at(high)}">${usd(high)}</b><em style="left:${at(value)}">${esc(label)}</em></div>`;
+}
+
+/** Every investor, with filters, sorting and a quick look at its newest deals. */
+export function firmsTable(ctx, investors) {
+  return `<div class="sheet"><table class="raises firms" id="firms"><thead><tr><th scope="col" data-by="name">Investor</th><th scope="col" class="n" data-by="count">Raises</th><th scope="col" class="n wide" data-by="last90">Last 90 days</th><th scope="col" class="wide" data-by="pace">Pace</th><th scope="col" class="wide">Mostly in</th><th scope="col" data-by="last">Latest</th></tr></thead><tbody>${investors.map((i) => {
+    const own = ctx.investor?.(i.url), firm = ctx.firm?.(i.url), more = i.last90 - i.previous90, pace = more > 0 ? 'up' : more < 0 ? 'down' : 'same';
+    const quick = firm && { about: firm.about ?? '', stages: firm.stages, offices: firm.offices.map((o) => o.replace(/ \([^)]+\)/, '')).slice(0, 4).join(', '), deals: firm.rounds.slice(0, 3).map((r) => [r.startup, r.amount || '', ctx.tag(r.url, 'investor_deal')]) };
+    return `<tr data-count="${i.count}" data-last90="${i.last90}" data-pace="${more}" data-last="${i.last}" data-turn="${pace}" data-markets="${esc(i.markets.join('|'))}"${quick ? ` data-quick="${esc(JSON.stringify(quick))}"` : ''}><th scope="row">${own ? `<a href="${ctx.to(own)}">${esc(i.name)}</a>` : i.url ? `<a class="out" href="${esc(ctx.tag(i.url, 'investor'))}">${esc(i.name)}</a>` : esc(i.name)}<small>${esc(i.markets.join(', '))}</small></th><td class="n"><b>${num(i.count)}</b></td><td class="n wide">${num(i.last90)}</td><td class="wide"><span class="pace ${pace}"${tip(more ? `${Math.abs(more)} ${more > 0 ? 'more' : 'fewer'} than before` : 'The same as before', `${num(i.last90)} in the last 90 days, ${num(i.previous90)} in the 90 days before.`)}>${more > 0 ? `${more} more` : more < 0 ? `${-more} fewer` : 'Same'}</span></td><td class="wide">${esc(i.markets.join(', '))}</td><td>${short(i.last)}${quick ? opener(i.name) : ''}</td></tr>`;
+  }).join('')}</tbody></table></div>`;
+}

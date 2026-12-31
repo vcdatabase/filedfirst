@@ -1,3 +1,4 @@
+import { MORE_GUIDES } from './more-guides.js';
 // Pricing, how we check, privacy, terms and the guides.
 import { trail } from './insight-pages.js';
 import { brand, crumbs, day, esc, faq, faqData, num, offer, signup, usd } from './parts.js';
@@ -15,25 +16,25 @@ export function pricing(ctx, d, records) {
     ['Which countries do you cover?', 'SEC filings cover companies that raise money under US rules, including foreign companies with US investors. For other countries we use announcements.'],
   ];
   return {
-    title: `Pricing: full list or weekly subscription | ${c.name}`, description: `The website is free. Buy ${num(d.all.count)} funding records from 2026 once for ${c.datasetPrice}, or get the new raises in your market every Monday for ${c.weeklyPrice}. The first weekly list is free.`,
+    title: `Pricing: weekly subscription or full list | ${c.name}`, description: `The website is free. Buy ${num(d.all.count)} funding records from 2026 once for ${c.datasetPrice}, or get the new raises in your market every Monday for ${c.weeklyPrice}. The first weekly list is free.`,
     data: [trail(ctx, [['Home', ''], ['Pricing', 'pricing']]), faqData(items)],
     body: `${crumbs(ctx, [['Home', ''], ['Pricing']])}
-<h1>Buy the full list once, or get new raises every week</h1>
-<p class="lead">Looking through this website is free. Pay only if you want the data in a file, or the new raises in your market sent to you.</p>
-<div class="models">
-<section class="model" aria-labelledby="once"><h2 id="once">Full list</h2><p>For research, or one big round of outreach.</p>
-<div class="plan"><h3>Startups that raised in 2026</h3><p class="price">${esc(c.datasetPrice)} <small>one payment</small></p>
-<ul class="yes"><li>${num(d.all.count)} funding records, announced ${day(d.from)} to ${day(d.to)}</li><li>Company, round, investors, market and headquarters</li><li>CSV and Excel files</li></ul>
-<ul class="no"><li>New SEC filings from this website</li><li>A new list every week</li></ul>
-<p><a class="button" href="${esc(ctx.tag(c.datasetUrl, 'pricing'))}">Get the full list</a></p></div></section>
-<section class="model" aria-labelledby="weekly-plan"><h2 id="weekly-plan">Subscription</h2><p>For people who write to startups every week.</p>
-<div class="plan main"><div class="pick" role="group" aria-label="How many markets?" hidden><button type="button" data-plan="one" aria-pressed="true">One market</button><button type="button" data-plan="five" aria-pressed="false">Up to five</button></div>
-<div id="plan-one"><h3>One market, every Monday</h3><p class="price">${esc(c.weeklyPrice)}</p><p>${button(c.weeklyUrl, '')}</p></div>
-<div id="plan-five"><h3>Up to five markets, every Monday</h3><p class="price">${esc(c.teamPrice)}</p><p>${button(c.teamUrl, 'up to five')}</p></div>
-<ul class="yes"><li>The filings and announcements we found in your market in the last week, by email and as a spreadsheet</li><li>What each company does, its place, the amount and the dates</li><li>Website, open jobs and earlier SEC filings, when we find them</li><li>A link to the filing or the announcement</li></ul>
-<ul class="no"><li>Names, email addresses or phone numbers of people</li><li>A fixed number of raises: some weeks are short</li></ul></div></section>
+<h1>New raises every week, or the full list once</h1>
+<p class="lead">Looking through this website is free. Pay if you want the raises in your market sent to you, or the data in a file.</p>
+<section aria-labelledby="sub"><h2 id="sub">Subscription</h2><p class="note">For people who write to startups every week.</p>
+<div class="plans">
+<section><h3>Website</h3><p class="price">Free</p><ul class="yes"><li>New filings, with a link to each one</li><li>Round sizes, markets, places and investors</li><li>A summary of new raises by email</li></ul><p><a class="button quiet" href="${ctx.to('raises')}">See new raises</a></p></section>
+<section class="main"><h3>One market</h3><p class="price">${esc(c.weeklyPrice)}</p><ul class="yes"><li>Every Monday: the filings and announcements we found in your market in the last week</li><li>By email, and as a spreadsheet</li><li>What each company does, its place, the amount and the dates</li><li>Website, open jobs and earlier SEC filings, when we find them</li></ul><p>${button(c.weeklyUrl, '')}</p></section>
+<section><h3>Up to five markets</h3><p class="price">${esc(c.teamPrice)}</p><ul class="yes"><li>Everything in "One market", for up to five markets</li><li>You may share the lists inside your company</li></ul><p>${button(c.teamUrl, 'up to five')}</p></section>
 </div>
-<section aria-labelledby="which"><h2 id="which">Which one do you need?</h2><div class="sheet"><table class="versus"><thead><tr><th scope="col"></th><th scope="col">Website</th><th scope="col">Full list</th><th scope="col">Subscription</th></tr></thead><tbody>${[['Price', 'Free', `${c.datasetPrice} once`, `${c.weeklyPrice} or ${c.teamPrice}`], ['What it covers', 'The last 30 days, all markets', `${d.to.slice(0, 4)} up to ${day(d.to)}`, 'The last 7 days, your markets'], ['SEC filings', 'Yes', 'No', 'Yes'], ['Announced raises', 'About a month', 'Yes', 'The last 7 days'], ['Spreadsheet', 'No', 'Yes', 'Yes'], ['How you get it', 'On this website', 'Download', 'Email']].map(([label, ...cells]) => `<tr><th scope="row">${label}</th>${cells.map((x) => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>
+<p class="note">Not included: names, email addresses or phone numbers of people. We don't promise a number of raises, because some weeks are short.</p></section>
+<section aria-labelledby="once"><h2 id="once">Full list, one payment</h2><p class="note">For research, or one big round of outreach.</p>
+<div class="plans">
+<section><h3>Startups that raised in ${d.to.slice(0, 4)}</h3><p class="price">${esc(c.datasetPrice)}</p><ul class="yes"><li>${num(d.all.count)} funding records, ${day(d.from).replace(/, \d{4}$/, '')} to ${day(d.to)}</li><li>Company, website, round, amount, investors, market and headquarters, where known</li><li>CSV and Excel</li></ul><p><a class="button" href="${esc(ctx.tag(c.datasetUrl, 'pricing'))}">Get the startup list</a></p></section>
+<section><h3>Startups and investors</h3><p class="price">${esc(c.bundlePrice)}</p><ul class="yes"><li>The same startup list</li><li>The VCListNetwork database of ${num(c.bundleFirms)} investment firms: stages, sectors, offices and ${d.to.slice(0, 4)} deals, where known</li><li>CSV and Excel</li></ul><p><a class="button quiet" href="${esc(ctx.tag(c.bundleUrl, 'pricing'))}">Get both lists</a></p></section>
+</div>
+<p class="note">Both come from announcements. The new SEC filings on this website and weekly lists are not included.</p></section>
+<section aria-labelledby="which"><h2 id="which">Compare them</h2><div class="sheet"><table class="versus"><thead><tr><th scope="col"></th><th scope="col">Website</th><th scope="col">Full list</th><th scope="col">Subscription</th></tr></thead><tbody>${[['Price', 'Free', `${c.datasetPrice} or ${c.bundlePrice}, once`, `${c.weeklyPrice} or ${c.teamPrice}`], ['What it covers', 'The last 30 days, all markets', `${d.to.slice(0, 4)} up to ${day(d.to)}`, 'The last 7 days, your markets'], ['SEC filings', 'Yes', 'No', 'Yes'], ['Announced raises', 'About a month', 'Yes', 'The last 7 days'], ['Spreadsheet', 'No', 'Yes', 'Yes'], ['How you get it', 'On this website', 'Download', 'Email']].map(([label, ...cells]) => `<tr><th scope="row">${label}</th>${cells.map((x) => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>
 ${best.length ? `<section aria-labelledby="sample"><h2 id="sample">What a list looks like</h2><p>Three real raises from our newest filings:</p><div class="sheet"><table class="cardsy"><thead><tr><th scope="col">Company</th><th scope="col" class="n">Raised</th><th scope="col">Why now</th><th scope="col">Proof</th></tr></thead><tbody>${best.map((r) => `<tr><th scope="row"><a href="${ctx.to(`raises/${r.slug}`)}">${esc(brand(r.name))}</a><span>${esc(r.about)}</span></th><td class="n" data-l="Raised"><b>${usd(r.raised)}</b></td><td data-l="Why now">${why(r)}</td><td data-l="Proof"><a href="${esc(r.url)}">Filing</a></td></tr>`).join('')}</tbody></table></div></section>` : ''}
 <section aria-labelledby="who"><h2 id="who">Who uses a list like this</h2><ul class="plain"><li><b>Sales teams</b> that sell to startups: software, payroll, insurance, offices.</li><li><b>Recruiters and agencies</b>, because new money often means new jobs.</li><li><b>Investors and scouts</b> who want to see rounds before they are announced.</li><li><b>Founders</b> who are raising, and want to know who backs companies like theirs.</li></ul></section>
 ${faq(items)}
@@ -115,7 +116,7 @@ export function terms(ctx) {
 const copy = (title, text) => `<div class="template"><h3>${esc(title)}</h3><p>${esc(text).replace(/\n/g, '<br>')}</p><button type="button" class="quiet" data-copy="${esc(text)}">Copy</button></div>`;
 const SEC_SEARCH = 'https://www.sec.gov/edgar/search/', SEC_HELP = 'https://www.sec.gov/resources-small-businesses/exempt-offerings/filing-form-d-notice';
 
-export const GUIDES = [
+const GUIDES_FIRST = [
   {
     slug: 'how-to-find-recently-funded-startups', name: 'How to find recently funded startups', title: 'How to find recently funded startups: 7 sources compared',
     description: 'Seven places to find startups that just raised money, how soon each one shows a raise, what it costs, and what it misses.',
@@ -189,23 +190,30 @@ ${copy('Founder to founder', 'Subject: a question about [investor]\n\nHi [first 
   },
 ];
 
+export const GUIDES = [...GUIDES_FIRST, ...MORE_GUIDES];
+
+const GROUPS = [['find', 'Find startups with new money'], ['read', 'Understand filings and round sizes'], ['act', 'Write to startups and investors']];
+const groupOf = (g) => g.group ?? { 'how-to-find-recently-funded-startups': 'find', 'what-is-sec-form-d': 'read' }[g.slug] ?? 'act';
+const guideCards = (ctx, list) => `<ul class="grid">${list.map((g) => `<li><p class="who"><b><a href="${ctx.to(`guides/${g.slug}`)}">${esc(g.name)}</a></b></p><p>${esc(g.description)}</p></li>`).join('')}</ul>`;
+
 export function guidePage(ctx, d, records, g) {
   const c = ctx.config;
   return {
     title: `${g.title} | ${c.name}`, description: g.description, type: 'article',
-    data: [{ '@type': 'Article', headline: g.title, description: g.description, datePublished: c.published, dateModified: c.published, author: { '@type': 'Person', name: c.owner }, publisher: { '@type': 'Organization', name: c.name }, mainEntityOfPage: ctx.url }, trail(ctx, [['Home', ''], ['Guides', 'guides'], [g.name, ctx.path]]), faqData(g.faq)],
+    data: [{ '@type': 'Article', headline: g.title, description: g.description, datePublished: g.published ?? c.published, dateModified: g.published ?? c.published, author: { '@type': 'Person', name: c.owner }, publisher: { '@type': 'Organization', name: c.name }, mainEntityOfPage: ctx.url }, trail(ctx, [['Home', ''], ['Guides', 'guides'], [g.name, ctx.path]]), faqData(g.faq)],
     body: `${crumbs(ctx, [['Home', ''], ['Guides', 'guides'], [g.name]])}
 <article><h1>${esc(g.title)}</h1>
-<p class="note">${esc(c.owner)}, ${day(c.published)}</p>
+<p class="note">${esc(c.owner)}, ${day(g.published ?? c.published)}</p>
 ${g.body(ctx, d, records)}
 ${faq(g.faq)}</article>
+<section aria-labelledby="next"><h2 id="next">Read next</h2>${guideCards(ctx, [...GUIDES.filter((x) => x !== g && groupOf(x) === groupOf(g)), ...GUIDES.filter((x) => groupOf(x) !== groupOf(g))].slice(0, 3))}</section>
 ${signup(ctx)}
 ${offer(ctx)}`,
   };
 }
 
 export const guidesIndex = (ctx) => ({
-  title: `Guides | ${ctx.config.name}`, description: 'How to find startups that just raised money, read an SEC filing, and write a message that gets an answer.',
+  title: `Guides | ${ctx.config.name}`, description: 'Nine short guides: find startups that just raised, read an SEC filing, judge a round size, and write to startups and investors.',
   data: [trail(ctx, [['Home', ''], ['Guides', 'guides']])],
-  body: `${crumbs(ctx, [['Home', ''], ['Guides']])}<h1>Guides</h1><ul class="cards">${GUIDES.map((g) => `<li><h2><a href="${ctx.to(`guides/${g.slug}`)}">${esc(g.name)}</a></h2><p>${esc(g.description)}</p></li>`).join('')}</ul>${signup(ctx)}`,
+  body: `${crumbs(ctx, [['Home', ''], ['Guides']])}<h1>Guides</h1><p class="lead">Short and practical, with numbers from our own records and links to the sources.</p>${GROUPS.map(([id, name]) => `<section aria-labelledby="g-${id}"><h2 id="g-${id}">${name}</h2>${guideCards(ctx, GUIDES.filter((g) => groupOf(g) === id))}</section>`).join('')}${signup(ctx)}`,
 });
